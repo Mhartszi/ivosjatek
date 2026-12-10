@@ -12,7 +12,7 @@ const CATEGORY_NAMES = {
 const DEFAULT_CARDS = [
   // ================= BEMELEGÍTŐ (103 db) =================
   // --- Alap Tippelés / Párbaj / Csoportos ---
-  { cat: 'warmup', type: 'Tippelés', text: 'Tippeljétek meg: {p1} inkább a sört vagy a bort választaná egy átlagos estén? Aki mellélő, iszik egy kortyot.' },
+  { cat: 'warmup', type: 'Tippelés', text: 'Tippeljétek meg: {p1} inkább a saört vagy a bort választaná egy átlagos estén? Aki mellélő, iszik egy kortyot.' },
   { cat: 'warmup', type: 'Tippelés', text: 'Tippeljetek: {p1} inkább hegyekbe menne túrázni vagy tengerparton feküdne egész nap? Aki rosszul tippel, iszik.' },
   { cat: 'warmup', type: 'Tippelés', text: 'Tippeljétek meg: {p1} mikor a legproduktívabb – kora reggel vagy késő este? A rossz tippek isznak.' },
   { cat: 'warmup', type: 'Tippelés', text: 'Tippeljetek: {p1} inkább édes vagy sós nasit választana filmezéshez? Aki elrontja, iszik.' },
