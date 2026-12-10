@@ -36,6 +36,7 @@
       display: flex;
       justify-content: center;
       line-height: 1.5;
+      overflow-x: hidden;
     }
 
     .app {
@@ -45,6 +46,8 @@
       display: flex;
       flex-direction: column;
       padding: 20px 16px;
+      position: relative;
+      overflow-x: clip;
     }
 
     .hidden {
@@ -169,12 +172,22 @@
     .player-chip {
       background: var(--surface-light);
       border: 1px solid var(--border);
-      padding: 6px 10px 6px 12px;
+      padding: 6px 10px;
       border-radius: 999px;
       font-size: 0.9rem;
       display: inline-flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .chip-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
     .player-chip button {
@@ -307,6 +320,7 @@
       display: flex;
       flex-direction: column;
       user-select: none;
+      position: relative;
     }
 
     .top-bar {
@@ -405,6 +419,53 @@
       opacity: 0.75;
     }
 
+    /* Oldalról beúszó karakter */
+    .floating-avatar {
+      position: absolute;
+      bottom: 72px;
+      width: 170px;
+      height: 170px;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 0.45s cubic-bezier(0.22, 1.28, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .floating-avatar.side-left {
+      left: -30px;
+      right: auto;
+      transform: translateX(-115%) rotate(-14deg);
+    }
+
+    .floating-avatar.side-right {
+      right: -22px;
+      left: auto;
+      transform: translateX(115%) rotate(14deg);
+    }
+
+    .floating-avatar.side-left.visible {
+      opacity: 1;
+      transform: translateX(0) rotate(8deg);
+    }
+
+    .floating-avatar.side-right.visible {
+      opacity: 1;
+      transform: translateX(0) rotate(-8deg);
+    }
+
+    .floating-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
+      animation: avatarFloat 3.2s ease-in-out infinite;
+    }
+
+    @keyframes avatarFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
     /* Category accents on active card */
     .game-card.cat-warmup { border-color: var(--accent-warmup); }
     .game-card.cat-warmup .badge { color: var(--accent-warmup); background: rgba(56, 189, 248, 0.14); }
@@ -490,7 +551,7 @@
           <span id="player-count">0 fő</span>
         </div>
         <div class="input-row">
-          <input type="text" id="player-input" placeholder="Név beírása (pl. Bálint)..." maxlength="24">
+          <input type="text" id="player-input" placeholder="Név beírása (pl. Geri)..." maxlength="24">
           <button class="btn-add" id="add-player-btn">+ Hozzáad</button>
         </div>
         <div class="player-list" id="player-list"></div>
@@ -579,12 +640,63 @@
       <div class="game-controls" id="game-controls">
         <button class="btn-primary" id="next-btn">Következő kártya →</button>
       </div>
+
+      <!-- Oldalról beúszó karakter konténer -->
+      <div class="floating-avatar side-right" id="floating-avatar" aria-hidden="true"></div>
     </div>
 
   </div>
 
   <script src="kartyak.js"></script>
   <script>
+    // =========================================================================
+    // AVATÁROK BEÁLLÍTÁSA (images/ mappa)
+    // =========================================================================
+    const AVATARS = [
+      { id: 'geri',   src: 'images/geri.png',   aliases: ['geri', 'gergo', 'gergely', 'gerike'] },
+      { id: 'misi',   src: 'images/misi.png',   aliases: ['misi', 'mihaly', 'misike'] },
+      { id: 'matesz', src: 'images/matesz.png', aliases: ['matesz', 'mate', 'matyas'] },
+      { id: 'marci',  src: 'images/marci.png',  aliases: ['marci', 'marton', 'marcika', 'mhart', 'mhartszi'] },
+      { id: 'olcsi',  src: 'images/olcsi.png',  aliases: ['olcsi', 'oliver', 'oli'] },
+      { id: 'csan',   src: 'images/csan.png',   aliases: ['csan', 'csanad', 'csani'] }
+    ];
+
+    // Milyen eséllyel ússzon be egy random karakter, ha nincs nevesített avatár a kártyán (0.5 = 50%)
+    const RANDOM_AVATAR_CHANCE = 0.5;
+    let lastShownAvatarId = null;
+    let lastSide = 'right';
+    let cardsWithoutAvatar = 0;
+
+    // Előtöltés a gyors megjelenítéshez
+    AVATARS.forEach(a => {
+      const img = new Image();
+      img.src = a.src;
+    });
+
+    function normalizeName(str) {
+      return (str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+    }
+
+    function getAvatarForPlayer(playerName) {
+      const norm = normalizeName(playerName);
+      if (!norm) return null;
+      const tokens = norm.split(/\s+/);
+      return AVATARS.find(a =>
+        a.aliases.includes(norm) || tokens.some(t => a.aliases.includes(t))
+      ) || null;
+    }
+
+    function pickOneAvatar(pool) {
+      if (pool.length === 0) return null;
+      const filtered = pool.filter(a => a.id !== lastShownAvatarId);
+      const candidates = filtered.length > 0 ? filtered : pool;
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
     // =========================================================================
     // ÁLLAPOT ÉS LOCALSTORAGE
     // =========================================================================
@@ -616,6 +728,7 @@
     const customCardListEl = document.getElementById('custom-card-list');
 
     const gameCardEl = document.getElementById('game-card');
+    const floatingAvatarEl = document.getElementById('floating-avatar');
     const endScreenEl = document.getElementById('end-screen');
     const gameControlsEl = document.getElementById('game-controls');
     const progressPillEl = document.getElementById('progress-pill');
@@ -660,12 +773,19 @@
         return;
       }
 
-      playerListEl.innerHTML = players.map((name, idx) => `
-        <div class="player-chip">
-          <span>${escapeHtml(name)}</span>
-          <button type="button" aria-label="Törlés" onclick="removePlayer(${idx})">×</button>
-        </div>
-      `).join('');
+      playerListEl.innerHTML = players.map((name, idx) => {
+        const av = getAvatarForPlayer(name);
+        const avatarHtml = av
+          ? `<img src="${av.src}" alt="" class="chip-avatar" onerror="this.remove()">`
+          : '';
+        return `
+          <div class="player-chip">
+            ${avatarHtml}
+            <span>${escapeHtml(name)}</span>
+            <button type="button" aria-label="Törlés" onclick="removePlayer(${idx})">×</button>
+          </div>
+        `;
+      }).join('');
     }
 
     function addPlayer() {
@@ -770,6 +890,52 @@
       return safe;
     }
 
+    function hideFloatingAvatar() {
+      floatingAvatarEl.classList.remove('visible');
+    }
+
+    function renderFloatingAvatar(p1, p2, p3) {
+      const matched = [];
+      [p1, p2, p3].forEach(name => {
+        if (!name) return;
+        const av = getAvatarForPlayer(name);
+        if (av && !matched.some(m => m.id === av.id)) {
+          matched.push(av);
+        }
+      });
+
+      let chosen = null;
+
+      if (matched.length > 0) {
+        // Max 1 karakter jelenik meg akkor is, ha 2 vagy 3 név van a kártyán
+        chosen = pickOneAvatar(matched);
+        cardsWithoutAvatar = 0;
+      } else if (cardsWithoutAvatar >= 2 || Math.random() < RANDOM_AVATAR_CHANCE) {
+        chosen = pickOneAvatar(AVATARS);
+        cardsWithoutAvatar = 0;
+      } else {
+        cardsWithoutAvatar++;
+      }
+
+      if (!chosen) {
+        hideFloatingAvatar();
+        return;
+      }
+
+      lastShownAvatarId = chosen.id;
+      const side = lastSide === 'left' ? 'right' : 'left';
+      lastSide = side;
+
+      // Animáció tiszta újraindítása az adott oldalról
+      floatingAvatarEl.style.transition = 'none';
+      floatingAvatarEl.className = `floating-avatar side-${side}`;
+      floatingAvatarEl.innerHTML = `<img src="${chosen.src}" alt="${chosen.id}" onerror="this.remove()">`;
+      void floatingAvatarEl.offsetWidth;
+
+      floatingAvatarEl.style.transition = '';
+      floatingAvatarEl.classList.add('visible');
+    }
+
     function startGame() {
       setupErrorEl.textContent = '';
       if (players.length < 2) {
@@ -797,6 +963,8 @@
       playerUsage = {};
       players.forEach(p => { playerUsage[p] = 0; });
       lastP1 = null;
+      lastShownAvatarId = null;
+      cardsWithoutAvatar = 0;
 
       setupScreen.classList.add('hidden');
       gameScreen.classList.remove('hidden');
@@ -828,6 +996,7 @@
         progressPillEl.textContent = 'Vége';
         activeRules = [];
         renderActiveRules();
+        hideFloatingAvatar();
         return;
       }
 
@@ -851,6 +1020,7 @@
       cardTypeEl.textContent = card.type;
       cardCatEl.textContent = CATEGORY_NAMES[card.cat] || '';
       cardTextEl.innerHTML = formatCardText(card.text, p1, p2, p3, true);
+      renderFloatingAvatar(p1, p2, p3);
 
       gameCardEl.className = `game-card cat-${card.cat}`;
       void gameCardEl.offsetWidth;
@@ -879,6 +1049,7 @@
     }
 
     function backToSetup() {
+      hideFloatingAvatar();
       gameScreen.classList.add('hidden');
       setupScreen.classList.remove('hidden');
     }
