@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Buszozás – Ivós Játék</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface-light: #252a38;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: #2e3446;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --red: #ef4444;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --pink: #fb7185;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      line-height: 1.45;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Top Nav */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    h1 { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; }
+    .subtitle { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 18px; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Buttons & Inputs */
+    button, .link-btn {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      transition: transform 0.1s, background-color 0.15s, opacity 0.15s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button:active, .link-btn:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      padding: 13px 18px;
+      font-size: 0.98rem;
+      width: 100%;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: var(--surface-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      font-size: 0.92rem;
+    }
+    .btn-secondary:hover { background: #2f3547; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 10px;
+      font-size: 0.85rem;
+    }
+    .btn-ghost:hover { color: var(--text); background: var(--surface-light); }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      width: 100%;
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+
+    .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+
+    input[type="text"] {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      width: 100%;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--primary); }
+
+    /* Player Chips */
+    .player-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .player-chip {
+      background: var(--surface-light);
+      border: 1px solid var(--border);
+      padding: 6px 10px 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .player-chip button {
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      padding: 0 2px;
+    }
+    .player-chip button:hover { color: var(--pink); }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Playing Cards */
+    .playing-card {
+      width: 68px;
+      height: 98px;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #111827;
+      border: 2px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px 7px;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .playing-card.red { color: #dc2626; }
+    .playing-card.lg {
+      width: 104px;
+      height: 148px;
+      border-radius: 14px;
+      padding: 10px 11px;
+    }
+    .playing-card .corner { font-size: 0.95rem; line-height: 1; }
+    .playing-card.lg .corner { font-size: 1.35rem; }
+    .playing-card .center-suit { font-size: 1.7rem; text-align: center; line-height: 1; }
+    .playing-card.lg .center-suit { font-size: 2.7rem; }
+    .playing-card .corner.bottom { transform: rotate(180deg); }
+
+    .playing-card.back {
+      background: linear-gradient(135deg, #312e81, #1e1b4b);
+      border-color: #4f46e5;
+      color: rgba(255,255,255,0.22);
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .playing-card.sm {
+      width: 44px;
+      height: 62px;
+      border-radius: 7px;
+      padding: 3px 4px;
+    }
+    .playing-card.sm .corner { font-size: 0.72rem; }
+    .playing-card.sm .center-suit { font-size: 1.05rem; }
+    .playing-card.sm.back { font-size: 1rem; }
+
+    .playing-card.highlight {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
+      cursor: pointer;
+    }
+
+    .hand-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    /* Choice Grids */
+    .choice-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .choice-grid-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .choice-grid-num { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+
+    .choice-btn {
+      background: var(--surface-light);
+      color: var(--text);
+      border: 2px solid var(--border);
+      padding: 14px 10px;
+      font-size: 1rem;
+      border-radius: 12px;
+    }
+    .choice-btn:hover { border-color: var(--primary); }
+    .choice-btn.red-btn { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .choice-btn.num-btn { padding: 10px 4px; font-size: 0.95rem; }
+
+    /* Feedback Banner */
+    .feedback {
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+      font-weight: 700;
+      margin: 12px 0;
+      font-size: 0.95rem;
+    }
+    .feedback.win {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .feedback.lose {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    .feedback.info {
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      color: #c7d2fe;
+    }
+
+    /* Distribute Sips Picker */
+    .dist-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .dist-label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .dist-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      justify-content: center;
+    }
+    .dist-player-btn {
+      background: var(--surface-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      font-size: 0.84rem;
+      border-radius: 999px;
+    }
+    .dist-player-btn:hover { border-color: var(--green); color: #6ee7b7; }
+
+    /* Pyramid */
+    .pyramid-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    .pyramid-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .row-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      width: 44px;
+      text-align: right;
+      margin-right: 4px;
+    }
+
+    /* Scoreboard */
+    .score-list { display: flex; flex-direction: column; gap: 6px; }
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+    .score-sips {
+      color: var(--amber);
+      font-weight: 800;
+    }
+
+    /* Bus Progress Steps */
+    .bus-steps {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .bus-step {
+      flex: 1;
+      text-align: center;
+      padding: 6px 4px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .bus-step.done { background: rgba(16, 185, 129, 0.16); border-color: var(--green); color: #6ee7b7; }
+    .bus-step.active { background: rgba(99, 102, 241, 0.22); border-color: var(--primary); color: #fff; }
+
+    .player-hands-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .mini-hand-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+    .mini-cards-text {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      justify-content: flex-end;
+    }
+    .mini-card-badge {
+      background: #f8fafc;
+      color: #111827;
+      font-weight: 800;
+      font-size: 0.76rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .mini-card-badge.red { color: #dc2626; }
+
+    .rules-summary {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .error-msg {
+      color: var(--pink);
+      font-size: 0.86rem;
+      text-align: center;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- ================= SETUP SCREEN ================= -->
+    <div id="setup-screen">
+      <div class="top-bar">
+        <a href="index.html" class="link-btn btn-ghost">← Kártyajáték</a>
+        <span class="pill">Francia kártya</span>
+      </div>
+
+      <h1>Buszozás</h1>
+      <p class="subtitle">5 körös gyűjtés · 5–4–3–2–1 piramis · 5 körös busz + kortyszámláló</p>
+
+      <div class="panel">
+        <div class="section-title">
+          <span>Játékosok (közös lista)</span>
+          <span id="player-count">0 fő</span>
+        </div>
+        <div class="input-row">
+          <input type="text" id="player-input" placeholder="Név beírása..." maxlength="24">
+          <button class="btn-secondary" id="add-player-btn">+ Hozzáad</button>
+        </div>
+        <div class="player-list" id="player-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title"><span>Szabályok</span></div>
+        <div class="rules-summary">
+          <div>• <strong>5 körös gyűjtés:</strong> Piros/fekete (1) → Kisebb/nagyobb (2) → Közte/kívül (3) → Szín (4) → Pontos szám (5 korty osztás / ivás).</div>
+          <div>• <strong>Ász = 14</strong>, egyező lapnál bármit mondtál, <strong>iszol</strong>.</div>
+          <div>• <strong>Piramis:</strong> 5–4–3–2–1 felépítés (alul 1, felül 5 korty), automatikus találatjelzéssel.</div>
+          <div>• <strong>Busz:</strong> Akinek a legtöbb lapja marad, végigmegy mind az 5 körön – rontásnál elölről (vagy <em>Feladom</em> gomb).</div>
+        </div>
+      </div>
+
+      <div class="error-msg" id="setup-error"></div>
+      <button class="btn-primary" id="start-btn">Buszozás indítása</button>
+    </div>
+
+    <!-- ================= GAME SCREEN ================= -->
+    <div id="game-screen" class="hidden">
+      <div class="top-bar">
+        <button class="btn-ghost" id="quit-btn">← Kilépés</button>
+        <span class="pill" id="phase-pill">1. Fázis · 1/5 kör</span>
+        <button class="btn-ghost" id="toggle-score-btn">🍺 Kortyszámláló</button>
+      </div>
+
+      <!-- Lenyló kortyszámláló -->
+      <div class="panel hidden" id="scoreboard-drawer">
+        <div class="section-title"><span>Eddigi kortyok</span></div>
+        <div class="score-list" id="drawer-score-list"></div>
+      </div>
+
+      <!-- 1. FÁZIS: LAPGYŰJTÉS -->
+      <div id="phase-collect" class="hidden">
+        <div class="panel" style="text-align: center;">
+          <div class="section-title">
+            <span id="collect-round-label">1. kör · 1 korty</span>
+            <span id="collect-deck-left">Pakli: 52</span>
+          </div>
+          <h2 id="collect-player-name" style="font-size: 1.5rem; margin-bottom: 4px;">Játékos</h2>
+          <p id="collect-prompt" style="color: var(--text-muted); font-size: 0.94rem; margin-bottom: 12px;"></p>
+
+          <div id="collect-drawn-area" style="display: flex; justify-content: center; margin: 12px 0;"></div>
+          <div class="hand-row" id="collect-hand"></div>
+
+          <div id="collect-choices"></div>
+          <div id="collect-feedback"></div>
+          <div id="collect-distribute"></div>
+
+          <button class="btn-primary hidden" id="collect-next-btn" style="margin-top: 12px;">Következő →</button>
+        </div>
+      </div>
+
+      <!-- 2. FÁZIS: PIRAMIS -->
+      <div id="phase-pyramid" class="hidden">
+        <div class="panel">
+          <div class="section-title">
+            <span>Piramis (5–4–3–2–1)</span>
+            <span id="pyramid-progress">0 / 15 lap</span>
+          </div>
+
+          <div class="pyramid-wrap" id="pyramid-grid"></div>
+
+          <div id="pyramid-result"></div>
+          <div id="pyramid-distribute"></div>
+
+          <button class="btn-primary" id="pyramid-action-btn" style="margin-top: 10px;">Következő lap felfordítása</button>
+        </div>
+
+        <div class="panel">
+          <div class="section-title"><span>Maradék lapok kézben</span></div>
+          <div class="player-hands-mini" id="pyramid-hands"></div>
+        </div>
+      </div>
+
+      <!-- DÖNTETLEN VÁLASZTÓ PIRAMIS UTÁN -->
+      <div id="phase-tiebreak" class="hidden">
+        <div class="panel" style="text-align: center;">
+          <h2 style="margin-bottom: 8px;">Döntetlen a buszra!</h2>
+          <p id="tiebreak-text" style="color: var(--text-muted); margin-bottom: 16px;"></p>
+          <button class="btn-primary" id="tiebreak-random-btn" style="margin-bottom: 12px;">🎲 Véletlen sorsolás</button>
+          <div class="dist-label">Vagy válasszátok ki, ki szálljon fel:</div>
+          <div class="dist-btns" id="tiebreak-btns"></div>
+        </div>
+      </div>
+
+      <!-- 3. FÁZIS: BUSZOZÁS -->
+      <div id="phase-bus" class="hidden">
+        <div class="panel" style="text-align: center;">
+          <div class="section-title">
+            <span id="bus-rider-title">Buszozó: ...</span>
+            <span id="bus-attempt-pill">1. próbálkozás</span>
+          </div>
+
+          <div class="bus-steps" id="bus-steps"></div>
+
+          <p id="bus-prompt" style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 10px;"></p>
+
+          <div class="hand-row" id="bus-cards-row"></div>
+          <div id="bus-choices"></div>
+          <div id="bus-feedback"></div>
+
+          <button class="btn-primary hidden" id="bus-continue-btn" style="margin-top: 10px;">Tovább →</button>
+        </div>
+
+        <button class="btn-danger" id="bus-forfeit-btn">🏳️ Feladom / Leszállok a buszról</button>
+      </div>
+
+      <!-- VÉGE / ÖSSZESÍTÉS -->
+      <div id="phase-end" class="hidden">
+        <div class="panel" style="text-align: center;">
+          <h2 id="end-title" style="font-size: 1.55rem; margin-bottom: 8px;">Vége a menetnek!</h2>
+          <p id="end-subtitle" style="color: var(--text-muted); margin-bottom: 18px;"></p>
+
+          <div class="section-title"><span>🍺 Kortyszámláló ranglista</span></div>
+          <div class="score-list" id="final-score-list" style="margin-bottom: 18px;"></div>
+
+          <button class="btn-primary" id="play-again-btn" style="margin-bottom: 10px;">Új Buszozás</button>
+          <a href="index.html" class="link-btn btn-secondary" style="width: 100%;">Vissza a kártyajátékhoz</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // ALAPADATOK ÉS KÁRTYAPAKLI
+    // =========================================================================
+    const STORAGE_PLAYERS = 'ivosjatek_players_v1';
+    const SUITS = [
+      { id: 'hearts', symbol: '♥', name: 'Kőr', color: 'red' },
+      { id: 'diamonds', symbol: '♦', name: 'Káró', color: 'red' },
+      { id: 'clubs', symbol: '♣', name: 'Treff', color: 'black' },
+      { id: 'spades', symbol: '♠', name: 'Pikk', color: 'black' }
+    ];
+    const VALUES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+    const VALUE_LABELS = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
+
+    function valLabel(v) { return VALUE_LABELS[v] || String(v); }
+
+    function createDeck(numDecks = 1) {
+      const d = [];
+      for (let k = 0; k < numDecks; k++) {
+        for (const s of SUITS) {
+          for (const v of VALUES) {
+            d.push({ suit: s.id, symbol: s.symbol, suitName: s.name, color: s.color, val: v, label: valLabel(v) });
+          }
+        }
+      }
+      for (let i = d.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [d[i], d[j]] = [d[j], d[i]];
+      }
+      return d;
+    }
+
+    function renderCardHtml(card, size = '', extraClass = '') {
+      if (!card) return `<div class="playing-card back ${size} ${extraClass}">?</div>`;
+      return `
+        <div class="playing-card ${card.color} ${size} ${extraClass}">
+          <div class="corner">${card.label}${card.symbol}</div>
+          <div class="center-suit">${card.symbol}</div>
+          <div class="corner bottom">${card.label}${card.symbol}</div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+    }
+
+    // =========================================================================
+    // ÁLLAPOT
+    // =========================================================================
+    let players = JSON.parse(localStorage.getItem(STORAGE_PLAYERS) || '[]');
+    let deck = [];
+    let hands = {};
+    let drinks = {};
+
+    // 1. fázis (Lapgyűjtés)
+    let collectRound = 1; // 1..5
+    let collectPlayerIdx = 0;
+
+    // 2. fázis (Piramis: 5-4-3-2-1, sorrendben alulról felfelé)
+    const PYRAMID_ROWS = [5, 4, 3, 2, 1];
+    let pyramidCards = []; // { row (1..5), sips (1..5), card, revealed }
+    let pyramidIndex = 0;
+    let pendingDistributions = []; // { from, sips }
+
+    // 3. fázis (Buszozás)
+    let busRider = null;
+    let busRound = 1; // 1..5
+    let busCards = [];
+    let busAttempts = 1;
+    let busLastFailed = false;
+
+    // DOM
+    const setupScreen = document.getElementById('setup-screen');
+    const gameScreen = document.getElementById('game-screen');
+    const playerInput = document.getElementById('player-input');
+    const playerListEl = document.getElementById('player-list');
+    const playerCountEl = document.getElementById('player-count');
+    const setupErrorEl = document.getElementById('setup-error');
+    const phasePill = document.getElementById('phase-pill');
+    const scoreDrawer = document.getElementById('scoreboard-drawer');
+
+    const phaseCollect = document.getElementById('phase-collect');
+    const phasePyramid = document.getElementById('phase-pyramid');
+    const phaseTiebreak = document.getElementById('phase-tiebreak');
+    const phaseBus = document.getElementById('phase-bus');
+    const phaseEnd = document.getElementById('phase-end');
+
+    // =========================================================================
+    // SETUP & SCOREBOARD
+    // =========================================================================
+    function savePlayers() {
+      localStorage.setItem(STORAGE_PLAYERS, JSON.stringify(players));
+    }
+
+    function renderPlayers() {
+      playerCountEl.textContent = `${players.length} fő`;
+      if (players.length === 0) {
+        playerListEl.innerHTML = '<span style="color: var(--text-muted); font-size: 0.85rem; font-style: italic;">Adj hozzá legalább 2 játékost!</span>';
+        return;
+      }
+      playerListEl.innerHTML = players.map((name, idx) => `
+        <div class="player-chip">
+          <span>${escapeHtml(name)}</span>
+          <button type="button" onclick="removePlayer(${idx})">×</button>
+        </div>
+      `).join('');
+    }
+
+    function addPlayer() {
+      const name = playerInput.value.trim();
+      if (!name) return;
+      if (players.some(p => p.toLowerCase() === name.toLowerCase())) {
+        setupErrorEl.textContent = 'Ez a név már szerepel a listában.';
+        return;
+      }
+      setupErrorEl.textContent = '';
+      players.push(name);
+      savePlayers();
+      playerInput.value = '';
+      playerInput.focus();
+      renderPlayers();
+    }
+
+    window.removePlayer = function(idx) {
+      players.splice(idx, 1);
+      savePlayers();
+      renderPlayers();
+    };
+
+    function addDrink(player, amount) {
+      drinks[player] = (drinks[player] || 0) + amount;
+      renderScoreboard();
+    }
+
+    function renderScoreboard(targetId = 'drawer-score-list') {
+      const sorted = [...players].sort((a, b) => (drinks[b] || 0) - (drinks[a] || 0));
+      document.getElementById(targetId).innerHTML = sorted.map((p, idx) => `
+        <div class="score-row">
+          <span>${idx + 1}. <strong>${escapeHtml(p)}</strong></span>
+          <span class="score-sips">${drinks[p] || 0} korty</span>
+        </div>
+      `).join('');
+    }
+
+    function hideAllPhases() {
+      [phaseCollect, phasePyramid, phaseTiebreak, phaseBus, phaseEnd].forEach(el => el.classList.add('hidden'));
+    }
+
+    function drawCard(reshuffleIfEmpty = true) {
+      if (deck.length === 0 && reshuffleIfEmpty) {
+        deck = createDeck(1);
+      }
+      return deck.pop();
+    }
+
+    // =========================================================================
+    // JÁTÉK INDÍTÁSA
+    // =========================================================================
+    function startGame() {
+      setupErrorEl.textContent = '';
+      if (players.length < 2) {
+        setupErrorEl.textContent = 'Legalább 2 játékos kell a buszozáshoz!';
+        return;
+      }
+
+      // 8+ főnél automatikusan 2 pakli, hogy biztosan elég legyen 5 lap/fő + 15 piramislapra
+      const numDecks = players.length >= 8 ? 2 : 1;
+      deck = createDeck(numDecks);
+      hands = {};
+      drinks = {};
+      players.forEach(p => {
+        hands[p] = [];
+        drinks[p] = 0;
+      });
+
+      collectRound = 1;
+      collectPlayerIdx = 0;
+      scoreDrawer.classList.add('hidden');
+      renderScoreboard();
+
+      setupScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+      startCollectTurn();
+    }
+
+    // =========================================================================
+    // 1. FÁZIS: 5 KÖRÖS LAPGYŰJTÉS
+    // =========================================================================
+    function getRoundPrompt(round, handCards) {
+      if (round === 1) return 'Piros vagy fekete lesz a lap?';
+      if (round === 2) return `Kisebb vagy nagyobb, mint a ${handCards[0].label}${handCards[0].symbol}? (Egyező = bukó)`;
+      if (round === 3) {
+        const minV = Math.min(handCards[0].val, handCards[1].val);
+        const maxV = Math.max(handCards[0].val, handCards[1].val);
+        return `Közte vagy kívül (${valLabel(minV)} és ${valLabel(maxV)})? (Egyező = bukó)`;
+      }
+      if (round === 4) return 'Melyik szín jön ki?';
+      return 'Tippelj pontos számot! (Találat = 5 osztás, rontás = 5 ivás)';
+    }
+
+    function buildChoiceButtons(round, onPick) {
+      const wrap = document.createElement('div');
+      if (round === 1) {
+        wrap.className = 'choice-grid-2';
+        wrap.innerHTML = `
+          <button class="choice-btn red-btn" data-val="red">♥ ♦ Piros</button>
+          <button class="choice-btn" data-val="black">♣ ♠ Fekete</button>
+        `;
+      } else if (round === 2) {
+        wrap.className = 'choice-grid-2';
+        wrap.innerHTML = `
+          <button class="choice-btn" data-val="lower">⬇️ Kisebb</button>
+          <button class="choice-btn" data-val="higher">⬆️ Nagyobb</button>
+        `;
+      } else if (round === 3) {
+        wrap.className = 'choice-grid-2';
+        wrap.innerHTML = `
+          <button class="choice-btn" data-val="between">↔️ Közte</button>
+          <button class="choice-btn" data-val="outside">⬅️ ➡️ Kívül</button>
+        `;
+      } else if (round === 4) {
+        wrap.className = 'choice-grid-4';
+        wrap.innerHTML = SUITS.map(s => `
+          <button class="choice-btn ${s.color === 'red' ? 'red-btn' : ''}" data-val="${s.id}">${s.symbol} ${s.name}</button>
+        `).join('');
+      } else {
+        wrap.className = 'choice-grid-num';
+        wrap.innerHTML = VALUES.map(v => `
+          <button class="choice-btn num-btn" data-val="${v}">${valLabel(v)}</button>
+        `).join('');
+      }
+
+      wrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => onPick(btn.dataset.val));
+      });
+      return wrap;
+    }
+
+    function evaluateGuess(round, guess, card, prevCards) {
+      if (round === 1) return card.color === guess;
+      if (round === 2) {
+        if (card.val === prevCards[0].val) return false; // Egyező = bukó
+        return guess === 'higher' ? card.val > prevCards[0].val : card.val < prevCards[0].val;
+      }
+      if (round === 3) {
+        const minV = Math.min(prevCards[0].val, prevCards[1].val);
+        const maxV = Math.max(prevCards[0].val, prevCards[1].val);
+        if (card.val === minV || card.val === maxV) return false; // Egyező = bukó
+        if (guess === 'between') return card.val > minV && card.val < maxV;
+        return card.val < minV || card.val > maxV;
+      }
+      if (round === 4) return card.suit === guess;
+      return card.val === Number(guess);
+    }
+
+    function startCollectTurn() {
+      hideAllPhases();
+      phaseCollect.classList.remove('hidden');
+
+      const player = players[collectPlayerIdx];
+      const hand = hands[player];
+      const sips = collectRound;
+
+      phasePill.textContent = `1. Fázis · ${collectRound}/5 kör`;
+      document.getElementById('collect-round-label').textContent = `${collectRound}. kör · ${sips} korty`;
+      document.getElementById('collect-deck-left').textContent = `Pakli: ${deck.length} lap`;
+      document.getElementById('collect-player-name').textContent = player;
+      document.getElementById('collect-prompt').textContent = getRoundPrompt(collectRound, hand);
+
+      document.getElementById('collect-drawn-area').innerHTML = renderCardHtml(null, 'lg');
+      document.getElementById('collect-hand').innerHTML = hand.map(c => renderCardHtml(c, 'sm')).join('');
+      document.getElementById('collect-feedback').innerHTML = '';
+      document.getElementById('collect-distribute').innerHTML = '';
+      document.getElementById('collect-next-btn').classList.add('hidden');
+
+      const choicesEl = document.getElementById('collect-choices');
+      choicesEl.innerHTML = '';
+      choicesEl.appendChild(buildChoiceButtons(collectRound, guess => handleCollectGuess(guess)));
+    }
+
+    function handleCollectGuess(guess) {
+      const player = players[collectPlayerIdx];
+      const hand = hands[player];
+      const card = drawCard(true);
+      const won = evaluateGuess(collectRound, guess, card, hand);
+      const sips = collectRound;
+
+      hand.push(card);
+      document.getElementById('collect-drawn-area').innerHTML = renderCardHtml(card, 'lg');
+      document.getElementById('collect-hand').innerHTML = hand.map(c => renderCardHtml(c, 'sm')).join('');
+      document.getElementById('collect-choices').innerHTML = '';
+      document.getElementById('collect-deck-left').textContent = `Pakli: ${deck.length} lap`;
+
+      const fb = document.getElementById('collect-feedback');
+      const dist = document.getElementById('collect-distribute');
+
+      if (won) {
+        fb.innerHTML = `<div class="feedback win">Eltaláltad! (${card.label}${card.symbol}) Kioszthatsz ${sips} kortyot!</div>`;
+        renderDistributePicker(dist, sips, () => {
+          dist.innerHTML = `<div class="feedback info" style="padding: 8px; font-size: 0.85rem;">Kortyok kiosztva és elkönyvelve!</div>`;
+        });
+      } else {
+        const isTie = (collectRound === 2 && card.val === hand[0].val) ||
+                      (collectRound === 3 && (card.val === hand[0].val || card.val === hand[1].val));
+        const extra = isTie ? ' Egyező lap!' : '';
+        addDrink(player, sips);
+        fb.innerHTML = `<div class="feedback lose">Nem talált!${extra} (${card.label}${card.symbol}) ${escapeHtml(player)} iszik ${sips} kortyot.</div>`;
+      }
+
+      document.getElementById('collect-next-btn').classList.remove('hidden');
+    }
+
+    function renderDistributePicker(container, totalSips, onDone) {
+      let remaining = totalSips;
+      function drawPicker() {
+        if (remaining <= 0) {
+          onDone();
+          return;
+        }
+        container.innerHTML = `
+          <div class="dist-box">
+            <div class="dist-label">Kinek adod a kortyot? (Még <strong>${remaining}</strong> db – kattints a nevekre)</div>
+            <div class="dist-btns">
+              ${players.map(p => `<button type="button" class="dist-player-btn" data-p="${escapeHtml(p)}">${escapeHtml(p)} (+1)</button>`).join('')}
+            </div>
+          </div>
+        `;
+        container.querySelectorAll('.dist-player-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            addDrink(btn.dataset.p, 1);
+            remaining--;
+            drawPicker();
+          });
+        });
+      }
+      drawPicker();
+    }
+
+    document.getElementById('collect-next-btn').addEventListener('click', () => {
+      collectPlayerIdx++;
+      if (collectPlayerIdx >= players.length) {
+        collectPlayerIdx = 0;
+        collectRound++;
+      }
+      if (collectRound > 5) {
+        startPyramidPhase();
+      } else {
+        startCollectTurn();
+      }
+    });
+
+    // =========================================================================
+    // 2. FÁZIS: 5–4–3–2–1 PIRAMIS
+    // =========================================================================
+    function startPyramidPhase() {
+      hideAllPhases();
+      phasePyramid.classList.remove('hidden');
+      phasePill.textContent = '2. Fázis · Piramis';
+
+      pyramidCards = [];
+      PYRAMID_ROWS.forEach((count, rowIdx) => {
+        const sips = rowIdx + 1; // 1. sor (5 lap) = 1 korty ... 5. sor (1 lap) = 5 korty
+        for (let i = 0; i < count; i++) {
+          pyramidCards.push({ row: rowIdx + 1, sips, card: drawCard(true), revealed: false });
+        }
+      });
+
+      pyramidIndex = 0;
+      document.getElementById('pyramid-result').innerHTML = '<div class="feedback info">Kattints a gombra vagy a kijelölt lapra a piramis indításához!</div>';
+      document.getElementById('pyramid-distribute').innerHTML = '';
+      document.getElementById('pyramid-action-btn').textContent = '1. lap felfordítása (1 kortyos sor)';
+
+      renderPyramidGrid();
+      renderPyramidHands();
+    }
+
+    function renderPyramidGrid() {
+      document.getElementById('pyramid-progress').textContent = `${pyramidIndex} / ${pyramidCards.length} lap`;
+      const grid = document.getElementById('pyramid-grid');
+      let html = '';
+
+      // Vizuálisan felülről lefelé rajzoljuk (5. sor fent, 1. sor lent)
+      for (let r = 5; r >= 1; r--) {
+        const rowItems = pyramidCards
+          .map((item, idx) => ({ ...item, idx }))
+          .filter(item => item.row === r);
+
+        html += `<div class="pyramid-row">
+          <span class="row-tag">${r} korty</span>
+          ${rowItems.map(item => {
+            const isNext = item.idx === pyramidIndex;
+            return renderCardHtml(item.revealed ? item.card : null, 'sm', isNext ? 'highlight' : '');
+          }).join('')}
+        </div>`;
+      }
+      grid.innerHTML = html;
+
+      const nextCardEl = grid.querySelector('.highlight');
+      if (nextCardEl) {
+        nextCardEl.addEventListener('click', flipNextPyramidCard);
+      }
+    }
+
+    function renderPyramidHands() {
+      document.getElementById('pyramid-hands').innerHTML = players.map(p => {
+        const h = hands[p];
+        const badges = h.length === 0
+          ? '<span style="color: var(--green); font-size: 0.8rem;">Elfogyott! 🎉</span>'
+          : h.map(c => `<span class="mini-card-badge ${c.color}">${c.label}${c.symbol}</span>`).join('');
+        return `
+          <div class="mini-hand-item">
+            <span><strong>${escapeHtml(p)}</strong> (${h.length} lap)</span>
+            <div class="mini-cards-text">${badges}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function flipNextPyramidCard() {
+      if (pyramidIndex >= pyramidCards.length) {
+        finishPyramidPhase();
+        return;
+      }
+
+      const item = pyramidCards[pyramidIndex];
+      item.revealed = true;
+      pyramidIndex++;
+
+      const flipped = item.card;
+      const matches = [];
+
+      players.forEach(p => {
+        const matched = hands[p].filter(c => c.val === flipped.val);
+        if (matched.length > 0) {
+          hands[p] = hands[p].filter(c => c.val !== flipped.val);
+          matches.push({ player: p, count: matched.length, totalSips: matched.length * item.sips });
+        }
+      });
+
+      const resEl = document.getElementById('pyramid-result');
+      const distEl = document.getElementById('pyramid-distribute');
+      distEl.innerHTML = '';
+
+      if (matches.length === 0) {
+        resEl.innerHTML = `<div class="feedback info">Felfordítva: <strong>${flipped.label}${flipped.symbol}</strong> – Senkinek nincs egyező lapja.</div>`;
+      } else {
+        const listStr = matches.map(m => `<strong>${escapeHtml(m.player)}</strong> (${m.count} db → ${m.totalSips} korty)`).join(', ');
+        resEl.innerHTML = `<div class="feedback win">Felfordítva: <strong>${flipped.label}${flipped.symbol}</strong>! Találat: ${listStr}</div>`;
+
+        pendingDistributions = matches.map(m => ({ from: m.player, sips: m.totalSips }));
+        runNextPyramidDistribution(distEl);
+      }
+
+      const btn = document.getElementById('pyramid-action-btn');
+      if (pyramidIndex >= pyramidCards.length) {
+        btn.textContent = 'Piramis vége → Ki száll fel a buszra?';
+      } else {
+        const nextRowSips = pyramidCards[pyramidIndex].sips;
+        btn.textContent = `Következő lap felfordítása (${nextRowSips} kortyos sor)`;
+      }
+
+      renderPyramidGrid();
+      renderPyramidHands();
+    }
+
+    function runNextPyramidDistribution(container) {
+      if (pendingDistributions.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+      const current = pendingDistributions.shift();
+      let rem = current.sips;
+
+      function draw() {
+        if (rem <= 0) {
+          runNextPyramidDistribution(container);
+          return;
+        }
+        container.innerHTML = `
+          <div class="dist-box">
+            <div class="dist-label"><strong>${escapeHtml(current.from)}</strong> oszt ki kortyot (még <strong>${rem}</strong> db):</div>
+            <div class="dist-btns">
+              ${players.map(p => `<button type="button" class="dist-player-btn" data-p="${escapeHtml(p)}">${escapeHtml(p)} (+1)</button>`).join('')}
+            </div>
+          </div>
+        `;
+        container.querySelectorAll('.dist-player-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            addDrink(btn.dataset.p, 1);
+            rem--;
+            draw();
+          });
+        });
+      }
+      draw();
+    }
+
+    document.getElementById('pyramid-action-btn').addEventListener('click', flipNextPyramidCard);
+
+    function finishPyramidPhase() {
+      const maxCards = Math.max(...players.map(p => hands[p].length));
+      const losers = players.filter(p => hands[p].length === maxCards);
+
+      if (losers.length === 1) {
+        startBusPhase(losers[0]);
+      } else {
+        hideAllPhases();
+        phaseTiebreak.classList.remove('hidden');
+        phasePill.textContent = 'Döntetlen';
+        document.getElementById('tiebreak-text').textContent =
+          `${losers.join(', ')} egyaránt ${maxCards} lappal maradtak a kezükben. Ki szálljon fel a buszra?`;
+
+        document.getElementById('tiebreak-random-btn').onclick = () => {
+          const picked = losers[Math.floor(Math.random() * losers.length)];
+          startBusPhase(picked);
+        };
+
+        const btns = document.getElementById('tiebreak-btns');
+        btns.innerHTML = losers.map(p => `<button class="btn-secondary" data-p="${escapeHtml(p)}">${escapeHtml(p)}</button>`).join('');
+        btns.querySelectorAll('button').forEach(b => {
+          b.addEventListener('click', () => startBusPhase(b.dataset.p));
+        });
+      }
+    }
+
+    // =========================================================================
+    // 3. FÁZIS: BUSZOZÁS (MIND AZ 5 KÖR + FORFEIT GOMB)
+    // =========================================================================
+    function startBusPhase(rider) {
+      hideAllPhases();
+      phaseBus.classList.remove('hidden');
+      phasePill.textContent = '3. Fázis · Buszozás';
+
+      busRider = rider;
+      busAttempts = 1;
+      busRound = 1;
+      busCards = [];
+      busLastFailed = false;
+      deck = createDeck(1);
+
+      renderBusStep();
+    }
+
+    function renderBusStep() {
+      document.getElementById('bus-rider-title').textContent = `🚌 Buszon: ${busRider}`;
+      document.getElementById('bus-attempt-pill').textContent = `${busAttempts}. próbálkozás`;
+
+      const stepNames = ['1. Szín', '2. Kis/Nagy', '3. Köz/Kív', '4. Figura', '5. Szám'];
+      document.getElementById('bus-steps').innerHTML = stepNames.map((label, idx) => {
+        const num = idx + 1;
+        const cls = num < busRound ? 'done' : (num === busRound ? 'active' : '');
+        return `<div class="bus-step ${cls}">${label}</div>`;
+      }).join('');
+
+      document.getElementById('bus-prompt').textContent = getRoundPrompt(busRound, busCards);
+
+      // Megmutatjuk az eddig sikerült lapokat + a mostani lefordítottat
+      const row = document.getElementById('bus-cards-row');
+      row.innerHTML = busCards.map(c => renderCardHtml(c, 'sm')).join('') + renderCardHtml(null, 'sm', 'highlight');
+
+      document.getElementById('bus-feedback').innerHTML = '';
+      document.getElementById('bus-continue-btn').classList.add('hidden');
+
+      const choicesEl = document.getElementById('bus-choices');
+      choicesEl.innerHTML = '';
+      choicesEl.appendChild(buildChoiceButtons(busRound, guess => handleBusGuess(guess)));
+    }
+
+    function handleBusGuess(guess) {
+      let reshuffledNote = '';
+      if (deck.length === 0) {
+        deck = createDeck(1);
+        reshuffledNote = ' (Pakli újrakeverve!)';
+      }
+      const card = deck.pop();
+      const won = evaluateGuess(busRound, guess, card, busCards);
+      busCards.push(card);
+
+      document.getElementById('bus-cards-row').innerHTML = busCards.map(c => renderCardHtml(c, 'sm')).join('');
+      document.getElementById('bus-choices').innerHTML = '';
+
+      const fb = document.getElementById('bus-feedback');
+      const contBtn = document.getElementById('bus-continue-btn');
+
+      if (won) {
+        busLastFailed = false;
+        if (busRound === 5) {
+          fb.innerHTML = `<div class="feedback win">LEHETETLEN, DE SIKERÜLT! 🎉 (${card.label}${card.symbol}) ${escapeHtml(busRider)} leszállt a buszról!</div>`;
+          contBtn.textContent = 'Összesítés megtekintése →';
+        } else {
+          fb.innerHTML = `<div class="feedback win">Talált! (${card.label}${card.symbol}) Jöhet a ${busRound + 1}. kör!${reshuffledNote}</div>`;
+          contBtn.textContent = `Tovább a ${busRound + 1}. körre →`;
+        }
+      } else {
+        busLastFailed = true;
+        const penalty = busRound;
+        addDrink(busRider, penalty);
+        fb.innerHTML = `<div class="feedback lose">Bukta! (${card.label}${card.symbol}) ${escapeHtml(busRider)} iszik ${penalty} kortyot, és indul elölről!${reshuffledNote}</div>`;
+        contBtn.textContent = 'Újrakezdés (1. kör) ↻';
+      }
+
+      contBtn.classList.remove('hidden');
+    }
+
+    document.getElementById('bus-continue-btn').addEventListener('click', () => {
+      if (busLastFailed) {
+        busAttempts++;
+        busRound = 1;
+        busCards = [];
+        renderBusStep();
+      } else if (busRound === 5) {
+        showEndScreen(false);
+      } else {
+        busRound++;
+        renderBusStep();
+      }
+    });
+
+    document.getElementById('bus-forfeit-btn').addEventListener('click', () => {
+      showEndScreen(true);
+    });
+
+    function showEndScreen(forfeited) {
+      hideAllPhases();
+      phaseEnd.classList.remove('hidden');
+      phasePill.textContent = 'Vége';
+
+      if (forfeited) {
+        document.getElementById('end-title').textContent = '🏳️ Vészfék behúzva!';
+        document.getElementById('end-subtitle').textContent =
+          `${busRider} a ${busAttempts}. próbálkozásnál inkább feladta a buszozást. Tisztelet a próbálkozásért!`;
+      } else {
+        document.getElementById('end-title').textContent = '🏆 Leszállt a buszról!';
+        document.getElementById('end-subtitle').textContent =
+          `${busRider} ${busAttempts} próbálkozásból végigvitte mind az 5 kört!`;
+      }
+
+      renderScoreboard('final-score-list');
+    }
+
+    // =========================================================================
+    // ESEMÉNYEK
+    // =========================================================================
+    document.getElementById('add-player-btn').addEventListener('click', addPlayer);
+    playerInput.addEventListener('keydown', e => { if (e.key === 'Enter') addPlayer(); });
+    document.getElementById('start-btn').addEventListener('click', startGame);
+    document.getElementById('play-again-btn').addEventListener('click', startGame);
+    document.getElementById('quit-btn').addEventListener('click', () => {
+      gameScreen.classList.add('hidden');
+      setupScreen.classList.remove('hidden');
+    });
+    document.getElementById('toggle-score-btn').addEventListener('click', () => {
+      scoreDrawer.classList.toggle('hidden');
+      renderScoreboard();
+    });
+
+    renderPlayers();
+  </script>
+</body>
+</html>

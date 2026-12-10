@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Körbejárós Ivós Játék</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface-light: #252a38;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: #2e3446;
+
+      --accent-warmup: #38bdf8;
+      --accent-personal: #a78bfa;
+      --accent-chaos: #fb7185;
+      --accent-custom: #34d399;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      line-height: 1.5;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header */
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 24px;
+    }
+
+    /* Sections */
+    .card-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Player Input */
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input[type="text"], textarea, select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: transform 0.1s, background-color 0.15s, opacity 0.15s;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 20px;
+      font-size: 1rem;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-add {
+      background: var(--surface-light);
+      color: var(--text);
+      padding: 0 16px;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+    }
+
+    .btn-add:hover {
+      background: #2f3547;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      background: var(--surface-light);
+    }
+
+    /* Player Chips */
+    .player-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .player-chip {
+      background: var(--surface-light);
+      border: 1px solid var(--border);
+      padding: 6px 10px 6px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .player-chip button {
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    .player-chip button:hover {
+      color: var(--accent-chaos);
+    }
+
+    .empty-hint {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-style: italic;
+    }
+
+    /* Category Toggles */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .cat-btn {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cat-btn .cat-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .cat-btn .cat-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .cat-btn.active[data-cat="warmup"] { border-color: var(--accent-warmup); background: rgba(56, 189, 248, 0.1); }
+    .cat-btn.active[data-cat="personal"] { border-color: var(--accent-personal); background: rgba(167, 139, 250, 0.1); }
+    .cat-btn.active[data-cat="chaos"] { border-color: var(--accent-chaos); background: rgba(251, 113, 133, 0.1); }
+    .cat-btn.active[data-cat="custom"] { border-color: var(--accent-custom); background: rgba(52, 211, 153, 0.1); }
+
+    /* Custom Cards Editor */
+    .custom-toggle {
+      width: 100%;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+      padding: 12px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+
+    .custom-toggle:hover {
+      border-color: var(--accent-custom);
+      color: var(--text);
+    }
+
+    .placeholder-btns {
+      display: flex;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+
+    .tag-insert-btn {
+      background: var(--surface-light);
+      color: var(--accent-custom);
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .custom-card-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .custom-card-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .custom-card-item button {
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1rem;
+      padding: 0 4px;
+    }
+
+    .custom-card-item button:hover {
+      color: var(--accent-chaos);
+    }
+
+    .error-msg {
+      color: var(--accent-chaos);
+      font-size: 0.88rem;
+      text-align: center;
+      margin-bottom: 12px;
+      min-height: 20px;
+    }
+
+    /* ================= GAME SCREEN ================= */
+    #game-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .progress-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .card-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 360px;
+    }
+
+    .game-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 24px;
+      min-height: 340px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.2s;
+    }
+
+    .game-card.animate-in {
+      animation: cardPop 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @keyframes cardPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--surface-light);
+    }
+
+    .cat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .card-body {
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1.45;
+      margin: 28px 0;
+      text-align: center;
+    }
+
+    .player-name {
+      color: #fff;
+      background: rgba(99, 102, 241, 0.28);
+      border-bottom: 2px solid var(--primary);
+      padding: 0 6px 1px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .card-footer-hint {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      opacity: 0.75;
+    }
+
+    /* Category accents on active card */
+    .game-card.cat-warmup { border-color: var(--accent-warmup); }
+    .game-card.cat-warmup .badge { color: var(--accent-warmup); background: rgba(56, 189, 248, 0.14); }
+    .game-card.cat-warmup .player-name { background: rgba(56, 189, 248, 0.2); border-color: var(--accent-warmup); }
+
+    .game-card.cat-personal { border-color: var(--accent-personal); }
+    .game-card.cat-personal .badge { color: var(--accent-personal); background: rgba(167, 139, 250, 0.14); }
+    .game-card.cat-personal .player-name { background: rgba(167, 139, 250, 0.2); border-color: var(--accent-personal); }
+
+    .game-card.cat-chaos { border-color: var(--accent-chaos); }
+    .game-card.cat-chaos .badge { color: var(--accent-chaos); background: rgba(251, 113, 133, 0.14); }
+    .game-card.cat-chaos .player-name { background: rgba(251, 113, 133, 0.2); border-color: var(--accent-chaos); }
+
+    .game-card.cat-custom { border-color: var(--accent-custom); }
+    .game-card.cat-custom .badge { color: var(--accent-custom); background: rgba(52, 211, 153, 0.14); }
+    .game-card.cat-custom .player-name { background: rgba(52, 211, 153, 0.2); border-color: var(--accent-custom); }
+
+    /* Active Rules Bar */
+    .active-rules {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rule-pill {
+      background: rgba(251, 113, 133, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rule-turns {
+      background: var(--accent-chaos);
+      color: #0f1117;
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 3px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .game-controls {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+    }
+
+    /* End Screen */
+    .end-box {
+      text-align: center;
+      padding: 36px 20px;
+    }
+
+    .end-box h2 {
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+    }
+
+    .end-box p {
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- ================= SETUP SCREEN ================= -->
+    <div id="setup-screen">
+      <h1>Ivós Játék</h1>
+      <p class="subtitle">Egy telefon, egy társaság – tippelés, szavazás és káosz.</p>
+
+      <!-- Játékosok -->
+      <div class="card-panel">
+        <div class="section-title">
+          <span>Játékosok</span>
+          <span id="player-count">0 fő</span>
+        </div>
+        <div class="input-row">
+          <input type="text" id="player-input" placeholder="Név beírása (pl. Bálint)..." maxlength="24">
+          <button class="btn-add" id="add-player-btn">+ Hozzáad</button>
+        </div>
+        <div class="player-list" id="player-list"></div>
+      </div>
+
+      <!-- Kategóriák -->
+      <div class="card-panel">
+        <div class="section-title">
+          <span>Kategóriák</span>
+          <span id="selected-deck-size">0 kártya</span>
+        </div>
+        <div class="cat-grid">
+          <button class="cat-btn active" data-cat="warmup">
+            <span class="cat-name">Bemelegítő</span>
+            <span class="cat-meta" id="count-warmup">Könnyed tippelés</span>
+          </button>
+          <button class="cat-btn active" data-cat="personal">
+            <span class="cat-name">Ismerjük egymást?</span>
+            <span class="cat-meta" id="count-personal">Személyes & párbaj</span>
+          </button>
+          <button class="cat-btn active" data-cat="chaos">
+            <span class="cat-name">Káosz</span>
+            <span class="cat-meta" id="count-chaos">Szabályok & pörgés</span>
+          </button>
+          <button class="cat-btn active" data-cat="custom">
+            <span class="cat-name">Saját kártyák</span>
+            <span class="cat-meta" id="count-custom">0 saját kártya</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Saját kártyák szerkesztő -->
+      <button class="custom-toggle" id="toggle-custom-btn">+ Saját belsős kártyák hozzáadása / kezelése</button>
+
+      <div class="card-panel hidden" id="custom-editor">
+        <div class="section-title"><span>Új saját kártya</span></div>
+        <textarea id="custom-text" rows="3" placeholder="Pl.: Tippeljetek: {p1} hány percet késne el a saját esküvőjéről?"></textarea>
+        <div class="placeholder-btns">
+          <button type="button" class="tag-insert-btn" data-insert="{p1}">+ {p1} beszúrása</button>
+          <button type="button" class="tag-insert-btn" data-insert="{p2}">+ {p2} beszúrása</button>
+        </div>
+        <div class="input-row">
+          <select id="custom-type">
+            <option value="Tippelés">Tippelés</option>
+            <option value="Párbaj">Párbaj / Szavazás</option>
+            <option value="Csoportos">Csoportos</option>
+            <option value="Szabály">Szabály (3 kör)</option>
+          </select>
+          <button class="btn-add" id="save-custom-btn">Mentés</button>
+        </div>
+        <div class="custom-card-list" id="custom-card-list"></div>
+      </div>
+
+      <div class="error-msg" id="setup-error"></div>
+      <button class="btn-primary" id="start-btn">Játék indítása</button>
+      <a href="buszozas.html" style="display: block; text-align: center; margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--surface-light); border: 1px solid var(--border); color: var(--text); text-decoration: none; font-weight: 700;">🚌 Buszozás (francia kártya)</a>
+    </div>
+
+    <!-- ================= GAME SCREEN ================= -->
+    <div id="game-screen" class="hidden">
+      <div class="top-bar">
+        <button class="btn-ghost" id="back-btn">← Beállítások</button>
+        <div class="progress-pill" id="progress-pill">1 / 48</div>
+      </div>
+
+      <div class="card-stage">
+        <div class="game-card" id="game-card">
+          <div class="card-header">
+            <span class="badge" id="card-type">TIPPELÉS</span>
+            <span class="cat-label" id="card-category">Bemelegítő</span>
+          </div>
+          <div class="card-body" id="card-text"></div>
+          <div class="card-footer-hint">Koppints a kártyára vagy nyomj Space-t a következőhöz</div>
+        </div>
+
+        <div class="card-panel end-box hidden" id="end-screen">
+          <h2>Elfogyott a pakli!</h2>
+          <p>Minden kiválasztott kártyán végigmentetek. Keverjük újra, vagy váltsunk kategóriát?</p>
+          <button class="btn-primary" id="restart-btn" style="margin-bottom: 10px;">Újrakeverés és új játék</button>
+          <button class="btn-ghost" id="end-back-btn" style="width: 100%; padding: 12px;">Vissza a menübe</button>
+        </div>
+      </div>
+
+      <div class="active-rules" id="active-rules"></div>
+
+      <div class="game-controls" id="game-controls">
+        <button class="btn-primary" id="next-btn">Következő kártya →</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="kartyak.js"></script>
+  <script>
+    // =========================================================================
+    // ÁLLAPOT ÉS LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_PLAYERS = 'ivosjatek_players_v1';
+    const STORAGE_CUSTOM = 'ivosjatek_custom_cards_v1';
+
+    let players = JSON.parse(localStorage.getItem(STORAGE_PLAYERS) || '[]');
+    let customCards = JSON.parse(localStorage.getItem(STORAGE_CUSTOM) || '[]');
+    let selectedCategories = new Set(['warmup', 'personal', 'chaos', 'custom']);
+
+    // Játék közbeni állapot
+    let deck = [];
+    let currentIndex = 0;
+    let currentResolvedCard = null;
+    let activeRules = [];
+    let playerUsage = {};
+    let lastP1 = null;
+
+    // DOM elemek
+    const setupScreen = document.getElementById('setup-screen');
+    const gameScreen = document.getElementById('game-screen');
+    const playerInput = document.getElementById('player-input');
+    const playerListEl = document.getElementById('player-list');
+    const playerCountEl = document.getElementById('player-count');
+    const setupErrorEl = document.getElementById('setup-error');
+    const customEditorEl = document.getElementById('custom-editor');
+    const customTextEl = document.getElementById('custom-text');
+    const customTypeEl = document.getElementById('custom-type');
+    const customCardListEl = document.getElementById('custom-card-list');
+
+    const gameCardEl = document.getElementById('game-card');
+    const endScreenEl = document.getElementById('end-screen');
+    const gameControlsEl = document.getElementById('game-controls');
+    const progressPillEl = document.getElementById('progress-pill');
+    const cardTypeEl = document.getElementById('card-type');
+    const cardCatEl = document.getElementById('card-category');
+    const cardTextEl = document.getElementById('card-text');
+    const activeRulesEl = document.getElementById('active-rules');
+
+    // =========================================================================
+    // SEGÉDFÜGGVÉNYEK
+    // =========================================================================
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    function savePlayers() {
+      localStorage.setItem(STORAGE_PLAYERS, JSON.stringify(players));
+    }
+
+    function saveCustomCards() {
+      localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(customCards));
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // =========================================================================
+    // SETUP FELÜLET RENDERELÉS
+    // =========================================================================
+    function renderPlayers() {
+      playerCountEl.textContent = `${players.length} fő`;
+      if (players.length === 0) {
+        playerListEl.innerHTML = '<span class="empty-hint">Adj hozzá legalább 2 játékost az induláshoz (3+ főnél jönnek a 3 neves kártyák is).</span>';
+        return;
+      }
+
+      playerListEl.innerHTML = players.map((name, idx) => `
+        <div class="player-chip">
+          <span>${escapeHtml(name)}</span>
+          <button type="button" aria-label="Törlés" onclick="removePlayer(${idx})">×</button>
+        </div>
+      `).join('');
+    }
+
+    function addPlayer() {
+      const name = playerInput.value.trim();
+      if (!name) return;
+      if (players.some(p => p.toLowerCase() === name.toLowerCase())) {
+        setupErrorEl.textContent = 'Ez a név már szerepel a listában.';
+        return;
+      }
+      setupErrorEl.textContent = '';
+      players.push(name);
+      savePlayers();
+      playerInput.value = '';
+      playerInput.focus();
+      renderPlayers();
+    }
+
+    window.removePlayer = function(index) {
+      players.splice(index, 1);
+      savePlayers();
+      renderPlayers();
+    };
+
+    function updateCategoryCounts() {
+      const counts = {
+        warmup: DEFAULT_CARDS.filter(c => c.cat === 'warmup').length,
+        personal: DEFAULT_CARDS.filter(c => c.cat === 'personal').length,
+        chaos: DEFAULT_CARDS.filter(c => c.cat === 'chaos').length,
+        custom: customCards.length
+      };
+
+      document.getElementById('count-warmup').textContent = `${counts.warmup} kártya · Könnyed`;
+      document.getElementById('count-personal').textContent = `${counts.personal} kártya · Személyes`;
+      document.getElementById('count-chaos').textContent = `${counts.chaos} kártya · Szabályok`;
+      document.getElementById('count-custom').textContent = `${counts.custom} saját kártya`;
+
+      let total = 0;
+      selectedCategories.forEach(cat => { total += counts[cat] || 0; });
+      document.getElementById('selected-deck-size').textContent = `${total} kártya`;
+    }
+
+    function renderCustomCards() {
+      updateCategoryCounts();
+      if (customCards.length === 0) {
+        customCardListEl.innerHTML = '<span class="empty-hint">Még nincs elmentett saját kártyád.</span>';
+        return;
+      }
+      customCardListEl.innerHTML = customCards.map((c, idx) => `
+        <div class="custom-card-item">
+          <div>
+            <strong style="color: var(--accent-custom); font-size: 0.75rem;">${escapeHtml(c.type)}</strong><br>
+            ${escapeHtml(c.text)}
+          </div>
+          <button type="button" onclick="deleteCustomCard(${idx})">×</button>
+        </div>
+      `).join('');
+    }
+
+    window.deleteCustomCard = function(idx) {
+      customCards.splice(idx, 1);
+      saveCustomCards();
+      renderCustomCards();
+    };
+
+    // =========================================================================
+    // IGAZSÁGOS NÉVSORSOLÁS (1, 2 vagy 3 különböző játékos) ÉS JÁTÉKLOGIKA
+    // =========================================================================
+    function pickPlayers(count) {
+      const picked = [];
+      for (let i = 0; i < count; i++) {
+        const remaining = players.filter(p => !picked.includes(p));
+        if (remaining.length === 0) break;
+
+        const minCount = Math.min(...remaining.map(p => playerUsage[p] || 0));
+        let candidates = remaining.filter(p => (playerUsage[p] || 0) === minCount);
+
+        // Lehetőleg ne ugyanaz legyen p1 kétszer egymás után
+        if (i === 0 && candidates.length > 1 && lastP1) {
+          const filtered = candidates.filter(p => p !== lastP1);
+          if (filtered.length > 0) candidates = filtered;
+        }
+
+        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        playerUsage[chosen] = (playerUsage[chosen] || 0) + 1;
+        if (i === 0) lastP1 = chosen;
+        picked.push(chosen);
+      }
+
+      return {
+        p1: picked[0] || null,
+        p2: picked[1] || null,
+        p3: picked[2] || null
+      };
+    }
+
+    function formatCardText(rawText, p1, p2, p3, highlight = true) {
+      let safe = escapeHtml(rawText);
+      const wrap = name => highlight ? `<span class="player-name">${escapeHtml(name)}</span>` : escapeHtml(name);
+      if (p1) safe = safe.replaceAll('{p1}', wrap(p1));
+      if (p2) safe = safe.replaceAll('{p2}', wrap(p2));
+      if (p3) safe = safe.replaceAll('{p3}', wrap(p3));
+      return safe;
+    }
+
+    function startGame() {
+      setupErrorEl.textContent = '';
+      if (players.length < 2) {
+        setupErrorEl.textContent = 'Legalább 2 játékost adj hozzá az induláshoz!';
+        return;
+      }
+
+      const allCards = [...DEFAULT_CARDS, ...customCards];
+      const filtered = allCards.filter(c => {
+        if (!selectedCategories.has(c.cat)) return false;
+        // 3 neves kártyákat csak 3+ játékosnál keverünk bele
+        if (players.length < 3 && c.text.includes('{p3}')) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        setupErrorEl.textContent = 'Válassz ki legalább egy olyan kategóriát, amiben van kártya!';
+        return;
+      }
+
+      deck = shuffle(filtered);
+      currentIndex = 0;
+      currentResolvedCard = null;
+      activeRules = [];
+      playerUsage = {};
+      players.forEach(p => { playerUsage[p] = 0; });
+      lastP1 = null;
+
+      setupScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+      gameCardEl.classList.remove('hidden');
+      gameControlsEl.classList.remove('hidden');
+      endScreenEl.classList.add('hidden');
+
+      showCurrentCard();
+    }
+
+    function renderActiveRules() {
+      if (activeRules.length === 0) {
+        activeRulesEl.innerHTML = '';
+        return;
+      }
+      activeRulesEl.innerHTML = activeRules.map(r => `
+        <div class="rule-pill">
+          <span><strong>Aktív szabály:</strong> ${r.label}</span>
+          <span class="rule-turns">még ${r.remaining} kör</span>
+        </div>
+      `).join('');
+    }
+
+    function showCurrentCard() {
+      if (currentIndex >= deck.length) {
+        gameCardEl.classList.add('hidden');
+        gameControlsEl.classList.add('hidden');
+        endScreenEl.classList.remove('hidden');
+        progressPillEl.textContent = 'Vége';
+        activeRules = [];
+        renderActiveRules();
+        return;
+      }
+
+      const card = deck[currentIndex];
+      const needsP3 = card.text.includes('{p3}');
+      const needsP2 = card.text.includes('{p2}');
+      const needsP1 = card.text.includes('{p1}');
+      const neededCount = needsP3 ? 3 : (needsP2 ? 2 : (needsP1 ? 1 : 0));
+
+      let p1 = null, p2 = null, p3 = null;
+      if (neededCount > 0) {
+        const picked = pickPlayers(neededCount);
+        p1 = picked.p1;
+        p2 = picked.p2;
+        p3 = picked.p3;
+      }
+
+      currentResolvedCard = { ...card, p1, p2, p3 };
+
+      progressPillEl.textContent = `${currentIndex + 1} / ${deck.length}`;
+      cardTypeEl.textContent = card.type;
+      cardCatEl.textContent = CATEGORY_NAMES[card.cat] || '';
+      cardTextEl.innerHTML = formatCardText(card.text, p1, p2, p3, true);
+
+      gameCardEl.className = `game-card cat-${card.cat}`;
+      void gameCardEl.offsetWidth;
+      gameCardEl.classList.add('animate-in');
+
+      renderActiveRules();
+    }
+
+    function nextCard() {
+      if (currentIndex >= deck.length) return;
+
+      activeRules = activeRules
+        .map(r => ({ ...r, remaining: r.remaining - 1 }))
+        .filter(r => r.remaining > 0);
+
+      if (currentResolvedCard && currentResolvedCard.duration) {
+        const rawLabel = currentResolvedCard.shortRule || currentResolvedCard.text;
+        activeRules.push({
+          label: formatCardText(rawLabel, currentResolvedCard.p1, currentResolvedCard.p2, currentResolvedCard.p3, false),
+          remaining: currentResolvedCard.duration
+        });
+      }
+
+      currentIndex++;
+      showCurrentCard();
+    }
+
+    function backToSetup() {
+      gameScreen.classList.add('hidden');
+      setupScreen.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // ESEMÉNYKEZELŐK
+    // =========================================================================
+    document.getElementById('add-player-btn').addEventListener('click', addPlayer);
+    playerInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') addPlayer();
+    });
+
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.cat;
+        if (selectedCategories.has(cat)) {
+          selectedCategories.delete(cat);
+          btn.classList.remove('active');
+        } else {
+          selectedCategories.add(cat);
+          btn.classList.add('active');
+        }
+        updateCategoryCounts();
+      });
+    });
+
+    document.getElementById('toggle-custom-btn').addEventListener('click', () => {
+      customEditorEl.classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('.tag-insert-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tag = btn.dataset.insert;
+        const start = customTextEl.selectionStart;
+        const end = customTextEl.selectionEnd;
+        const val = customTextEl.value;
+        customTextEl.value = val.slice(0, start) + tag + val.slice(end);
+        customTextEl.focus();
+        customTextEl.selectionStart = customTextEl.selectionEnd = start + tag.length;
+      });
+    });
+
+    document.getElementById('save-custom-btn').addEventListener('click', () => {
+      const text = customTextEl.value.trim();
+      if (!text) return;
+      const type = customTypeEl.value;
+      const newCard = {
+        cat: 'custom',
+        type,
+        text
+      };
+      if (type === 'Szabály') {
+        newCard.duration = 3;
+        newCard.shortRule = text.length > 48 ? text.slice(0, 48) + '…' : text;
+      }
+      customCards.push(newCard);
+      saveCustomCards();
+      customTextEl.value = '';
+      renderCustomCards();
+    });
+
+    document.getElementById('start-btn').addEventListener('click', startGame);
+    document.getElementById('next-btn').addEventListener('click', nextCard);
+    gameCardEl.addEventListener('click', nextCard);
+    document.getElementById('back-btn').addEventListener('click', backToSetup);
+    document.getElementById('end-back-btn').addEventListener('click', backToSetup);
+    document.getElementById('restart-btn').addEventListener('click', startGame);
+
+    document.addEventListener('keydown', e => {
+      if (gameScreen.classList.contains('hidden')) return;
+      if (e.code === 'Space' || e.code === 'ArrowRight') {
+        e.preventDefault();
+        nextCard();
+      }
+    });
+
+    let touchStartX = 0;
+    gameCardEl.addEventListener('touchstart', e => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    gameCardEl.addEventListener('touchend', e => {
+      const diff = touchStartX - e.changedTouches[0].screenX;
+      if (diff > 50) nextCard();
+    }, { passive: true });
+
+    renderPlayers();
+    renderCustomCards();
+  </script>
+</body>
+</html>
