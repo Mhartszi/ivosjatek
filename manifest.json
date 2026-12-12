@@ -1,6 +1,6 @@
 {
-  "name": "Körbejárós Ivós Játék",
-  "short_name": "Ivós Játék",
+  "name": "Piára mindig legyen sör",
+  "short_name": "Piára mindig legyen sör",
   "description": "Egy telefon, egy társaság – kártyajáték és Buszozás offline is.",
   "start_url": "./index.html",
   "scope": "./",

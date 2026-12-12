@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Körbejárós Ivós Játék</title>
+  <title>Piára mindig legyen sör</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0f1117">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -72,6 +72,21 @@
       color: var(--text-muted);
       font-size: 0.92rem;
       margin-bottom: 24px;
+    }
+
+    /* Csapatlogó a főmenü tetején */
+    .hero-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .brand-logo {
+      width: 100%;
+      max-width: 300px;
+      height: auto;
+      display: block;
+      margin: 0 auto 6px;
+      filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.45));
     }
 
     /* Sections */
@@ -547,6 +562,12 @@
       position: relative;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
       transition: border-color 0.2s;
+      touch-action: pan-y;
+      will-change: transform, opacity;
+    }
+
+    .game-card.dragging {
+      cursor: grabbing;
     }
 
     .game-card.animate-in {
@@ -807,8 +828,16 @@
 
     <!-- ================= SETUP SCREEN ================= -->
     <div id="setup-screen">
-      <h1>Ivós Játék</h1>
-      <p class="subtitle">Egy telefon, egy társaság – tippelés, szavazás és káosz.</p>
+      <div class="hero-header">
+        <img
+          src="images/logo.png"
+          alt="Piára mindig legyen sör"
+          class="brand-logo"
+          onerror="this.classList.add('hidden'); document.getElementById('fallback-title').classList.remove('hidden');"
+        >
+        <h1 id="fallback-title" class="hidden">Piára mindig legyen sör</h1>
+        <p class="subtitle" style="margin-bottom: 0;">Vidám arccal integet</p>
+      </div>
 
       <!-- Játékosok -->
       <div class="card-panel">
@@ -894,6 +923,8 @@
       <div class="error-msg" id="setup-error"></div>
       <button class="btn-primary" id="start-btn">Játék indítása</button>
       <a href="buszozas.html" style="display: block; text-align: center; margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--surface-light); border: 1px solid var(--border); color: var(--text); text-decoration: none; font-weight: 700;">🚌 Buszozás (francia kártya)</a>
+      <a href="kerek.html" style="display: block; text-align: center; margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--surface-light); border: 1px solid var(--border); color: var(--text); text-decoration: none; font-weight: 700;">🎡 Pörgetőkerék (mini-játék)</a>
+      <a href="bomba.html" style="display: block; text-align: center; margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--surface-light); border: 1px solid var(--border); color: var(--text); text-decoration: none; font-weight: 700;">💣 Ketyegő Bomba (mini-játék)</a>
     </div>
 
     <!-- ================= GAME SCREEN ================= -->
@@ -913,7 +944,7 @@
             <span class="cat-label" id="card-category">Bemelegítő</span>
           </div>
           <div class="card-body" id="card-text"></div>
-          <div class="card-footer-hint">Koppints a kártyára vagy nyomj Space-t a következőhöz</div>
+          <div class="card-footer-hint">Húzd el, koppints a kártyára vagy nyomj Space-t</div>
         </div>
 
         <div class="card-panel end-box hidden" id="end-screen">
@@ -1058,7 +1089,6 @@
       const now = ctx.currentTime;
 
       if (type === 'flip') {
-        // Finom kártyalapozás: rövid szűrt "swoosh" + halk pop
         const bufferSize = Math.floor(ctx.sampleRate * 0.045);
         const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
         const data = noiseBuffer.getChannelData(0);
@@ -1096,7 +1126,6 @@
       }
 
       if (type === 'reroll') {
-        // Két gyors, játékos kattanás névsorsoláshoz
         [380, 540].forEach((freq, idx) => {
           const t = now + idx * 0.05;
           const osc = ctx.createOscillator();
@@ -1114,7 +1143,6 @@
       }
 
       if (type === 'event') {
-        // Villámesemény (QTE): ütős mély beütés + 3 hangos felugró fanfár
         const sub = ctx.createOscillator();
         const subGain = ctx.createGain();
         sub.type = 'sine';
@@ -1144,7 +1172,6 @@
       }
 
       if (type === 'end') {
-        // Pakli vége: rövid lezáró akkord
         [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
           const t = now + idx * 0.08;
           const osc = ctx.createOscillator();
@@ -1516,7 +1543,6 @@
         const minCount = Math.min(...remaining.map(p => playerUsage[p] || 0));
         let candidates = remaining.filter(p => (playerUsage[p] || 0) === minCount);
 
-        // Lehetőleg ne ugyanaz legyen p1 kétszer egymás után
         if (i === 0 && candidates.length > 1 && lastP1) {
           const filtered = candidates.filter(p => p !== lastP1);
           if (filtered.length > 0) candidates = filtered;
@@ -1608,7 +1634,6 @@
         return;
       }
 
-      // Mobil böngészőkben feloldja az audio kontextust az első kattintásnál
       getAudioContext();
 
       deck = shuffle(filtered);
@@ -1840,7 +1865,6 @@
 
     document.getElementById('start-btn').addEventListener('click', startGame);
     document.getElementById('next-btn').addEventListener('click', () => nextCard());
-    gameCardEl.addEventListener('click', () => nextCard());
     document.getElementById('back-btn').addEventListener('click', backToSetup);
     document.getElementById('end-back-btn').addEventListener('click', backToSetup);
     document.getElementById('restart-btn').addEventListener('click', startGame);
@@ -1854,27 +1878,96 @@
       }
     });
 
-    let touchStartX = 0;
-    gameCardEl.addEventListener('touchstart', e => {
-      touchStartX = e.changedTouches[0].screenX;
-    }, { passive: true });
+    // =========================================================================
+    // TINDER-SWIPE KÁRTYA-ANIMÁCIÓ (ÉRINTÉS + EGÉR)
+    // =========================================================================
+    let isDraggingCard = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragCurrentX = 0;
+    let isSwipingOut = false;
+    let suppressCardClick = false;
 
-    gameCardEl.addEventListener('touchend', e => {
-      if (eventModalOpen) return;
-      const diff = touchStartX - e.changedTouches[0].screenX;
-      if (diff > 50) nextCard();
-    }, { passive: true });
+    gameCardEl.addEventListener('pointerdown', e => {
+      if (eventModalOpen || isSwipingOut || currentIndex >= deck.length) return;
+      isDraggingCard = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragCurrentX = 0;
+      gameCardEl.classList.remove('animate-in');
+      gameCardEl.classList.add('dragging');
+      gameCardEl.style.transition = 'none';
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (!isDraggingCard) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      if (Math.abs(dx) > 6) {
+        dragCurrentX = dx;
+        const rotateDeg = dx * 0.045;
+        const opacity = Math.max(0.55, 1 - Math.abs(dx) / 420);
+        gameCardEl.style.transform = `translateX(${dx}px) translateY(${dy * 0.12}px) rotate(${rotateDeg}deg)`;
+        gameCardEl.style.opacity = String(opacity);
+      }
+    });
+
+    function finishCardDrag() {
+      if (!isDraggingCard) return;
+      isDraggingCard = false;
+      gameCardEl.classList.remove('dragging');
+
+      // Ha 90px-nél messzebb húztad, kirepül a kártya és jön a következő
+      if (Math.abs(dragCurrentX) > 90) {
+        suppressCardClick = true;
+        isSwipingOut = true;
+        const dir = dragCurrentX > 0 ? 1 : -1;
+        gameCardEl.style.transition = 'transform 0.24s ease-out, opacity 0.24s ease-out';
+        gameCardEl.style.transform = `translateX(${dir * 130}%) rotate(${dir * 22}deg)`;
+        gameCardEl.style.opacity = '0';
+
+        setTimeout(() => {
+          gameCardEl.style.transition = '';
+          gameCardEl.style.transform = '';
+          gameCardEl.style.opacity = '';
+          isSwipingOut = false;
+          nextCard();
+          setTimeout(() => { suppressCardClick = false; }, 50);
+        }, 220);
+      } else if (Math.abs(dragCurrentX) > 6) {
+        // Nem húztad elég messzire -> rugalmasan visszapattan
+        suppressCardClick = true;
+        gameCardEl.style.transition = 'transform 0.28s cubic-bezier(0.22, 1.28, 0.36, 1), opacity 0.2s ease';
+        gameCardEl.style.transform = '';
+        gameCardEl.style.opacity = '';
+        setTimeout(() => {
+          gameCardEl.style.transition = '';
+          suppressCardClick = false;
+        }, 280);
+      } else {
+        // Sima koppintás -> a click esemény lapoz tovább
+        gameCardEl.style.transition = '';
+      }
+    }
+
+    window.addEventListener('pointerup', finishCardDrag);
+    window.addEventListener('pointercancel', finishCardDrag);
+
+    gameCardEl.addEventListener('click', () => {
+      if (suppressCardClick || isSwipingOut) return;
+      nextCard();
+    });
 
     updateSoundButtonUI();
     renderPlayers();
     renderCustomCards();
   </script>
-<script>
+  <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
-  </script>  
+  </script>
 </body>
 </html>

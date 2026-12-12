@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ivosjatek-v2';
+const CACHE_NAME = 'ivosjatek-v3';
 
 const ASSETS = [
   './',
@@ -19,6 +19,7 @@ const ASSETS = [
   './images/teliszulinap.png',
   './images/telefonkezelo.png',
   './images/hanyas.png'
+  './images/logo.png'
 ];
 
 self.addEventListener('install', event => {

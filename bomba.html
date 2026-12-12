@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ketyegő Bomba – Piára mindig legyen sör</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f1117">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="images/icon.png">
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface-light: #252a38;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: #2e3446;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --danger-bright: #fb7185;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      line-height: 1.45;
+      overflow-x: hidden;
+      transition: background-color 0.25s;
+    }
+
+    /* Veszély-fény a képernyő szélén ketyegés közben */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: inset 0 0 90px rgba(239, 68, 68, 0.75);
+      transition: opacity 0.25s ease;
+      z-index: 50;
+    }
+
+    body.danger-mid::after { opacity: 0.35; }
+    body.danger-high::after {
+      opacity: 0.85;
+      animation: vignettePulse 0.32s ease-in-out infinite alternate;
+    }
+
+    @keyframes vignettePulse {
+      from { opacity: 0.45; }
+      to { opacity: 1; }
+    }
+
+    body.exploded-flash {
+      animation: boomShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes boomShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-10px, 6px); }
+      30% { transform: translate(10px, -8px); }
+      45% { transform: translate(-8px, -6px); }
+      60% { transform: translate(8px, 6px); }
+      75% { transform: translate(-5px, 3px); }
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Top bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .top-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 2px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    /* Buttons */
+    button, .link-btn {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      transition: transform 0.1s, background-color 0.15s, opacity 0.15s, border-color 0.15s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button:active, .link-btn:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      padding: 16px 20px;
+      font-size: 1.06rem;
+      width: 100%;
+      box-shadow: 0 10px 26px rgba(239, 68, 68, 0.3);
+    }
+    .btn-danger:hover:not(:disabled) { filter: brightness(1.08); }
+
+    .btn-secondary {
+      background: var(--surface-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      font-size: 0.88rem;
+    }
+    .btn-secondary:hover:not(:disabled) { background: #2f3547; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 10px;
+      font-size: 0.85rem;
+    }
+    .btn-ghost:hover { color: var(--text); background: var(--surface-light); }
+
+    .btn-icon {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 32px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      padding: 0;
+    }
+    .btn-icon:hover { background: var(--surface-light); }
+    .btn-icon.muted { opacity: 0.55; }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Segmented controls */
+    .seg-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .seg-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .seg-btn {
+      background: var(--bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 9px 6px;
+      font-size: 0.82rem;
+      border-radius: 10px;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .seg-btn small {
+      font-size: 0.68rem;
+      font-weight: 500;
+      opacity: 0.75;
+    }
+    .seg-btn.active {
+      background: rgba(99, 102, 241, 0.18);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    input[type="text"] {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      width: 100%;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--primary); }
+
+    /* ================= ACTIVE STAGE ================= */
+    .stage-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      padding: 20px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topic-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      margin-bottom: 8px;
+    }
+
+    .topic-text {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.3;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Bomb Visual */
+    .bomb-arena {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 18px 0;
+      min-height: 200px;
+    }
+
+    .bomb-ring {
+      width: 176px;
+      height: 176px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.14) 0%, rgba(26, 29, 39, 0) 72%);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.08s ease-out, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .bomb-ring.tick-pulse {
+      transform: scale(1.1);
+      border-color: var(--danger);
+      box-shadow: 0 0 36px rgba(239, 68, 68, 0.55);
+    }
+
+    .bomb-ring.panic {
+      border-color: var(--danger);
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.32) 0%, rgba(26, 29, 39, 0) 75%);
+    }
+
+    .bomb-emoji {
+      font-size: 5.5rem;
+      line-height: 1;
+      user-select: none;
+      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.6));
+      transition: transform 0.08s ease;
+    }
+
+    .bomb-ring.tick-pulse .bomb-emoji {
+      transform: rotate(-7deg) scale(1.06);
+    }
+
+    .spark-dot {
+      position: absolute;
+      top: 22px;
+      right: 36px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fde047;
+      box-shadow: 0 0 14px 6px rgba(251, 146, 60, 0.9);
+      opacity: 0;
+    }
+
+    .bomb-ring.lit .spark-dot {
+      opacity: 1;
+      animation: sparkFlicker 0.18s infinite alternate;
+    }
+
+    @keyframes sparkFlicker {
+      from { transform: scale(0.75); background: #f97316; }
+      to { transform: scale(1.3); background: #fef08a; }
+    }
+
+    .pass-hint {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--amber);
+      margin-bottom: 14px;
+    }
+
+    /* Exploded State */
+    .boom-panel {
+      background: radial-gradient(circle at top, rgba(239, 68, 68, 0.25) 0%, var(--surface) 68%);
+      border: 2px solid var(--danger);
+      border-radius: 22px;
+      padding: 28px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      animation: boomPop 0.3s cubic-bezier(0.22, 1.32, 0.36, 1);
+    }
+
+    @keyframes boomPop {
+      from { opacity: 0; transform: scale(0.82); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .boom-icon { font-size: 4.8rem; line-height: 1; }
+    .boom-title { font-size: 2.1rem; font-weight: 900; color: var(--danger-bright); letter-spacing: 0.02em; }
+    .boom-penalty { font-size: 1.14rem; font-weight: 700; color: #fff; margin: 4px 0; }
+    .boom-stats { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .action-row > * { flex: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <a href="index.html" class="link-btn btn-ghost">← Kártyajáték</a>
+      <div class="top-bar-right">
+        <span class="pill">Mini-játék</span>
+        <button type="button" class="btn-icon" id="sound-toggle-btn" title="Hang és rezgés ki/be" aria-label="Hang és rezgés ki- vagy bekapcsolása">🔊</button>
+      </div>
+    </div>
+
+    <h1>💣 Ketyegő Bomba</h1>
+    <p class="subtitle">Mondj egyet a témához, és rögtön add tovább a telefont — akinél eldurran, az iszik!</p>
+
+    <!-- ================= BEÁLLÍTÁSOK ================= -->
+    <div class="panel" id="setup-panel">
+      <div class="section-title">
+        <span>Témacsomag</span>
+        <span id="topic-count-label">0 téma</span>
+      </div>
+      <div class="seg-grid-3" id="pack-grid">
+        <button type="button" class="seg-btn active" data-pack="all">🎲 Mind<small>Vegyes</small></button>
+        <button type="button" class="seg-btn" data-pack="classic">🧠 Klasszikus<small>Pörgős</small></button>
+        <button type="button" class="seg-btn" data-pack="party">🔥 Buli / 18+<small>Pikánsabb</small></button>
+      </div>
+
+      <div class="section-title" style="margin-top: 12px;">
+        <span>Kanóc időzítése</span>
+      </div>
+      <div class="seg-grid-2" id="speed-grid">
+        <button type="button" class="seg-btn active" data-speed="random">❓ Full random<small>Bármikor robbanhat</small></button>
+        <button type="button" class="seg-btn" data-speed="fast">⚡ Gyors<small>Rövid kör</small></button>
+        <button type="button" class="seg-btn" data-speed="normal">💣 Normál<small>Közepes kör</small></button>
+        <button type="button" class="seg-btn" data-speed="long">🔥 Hosszú<small>Feszült kör</small></button>
+      </div>
+
+      <div class="input-row">
+        <input type="text" id="custom-topic-input" placeholder="Opcionális saját téma ehhez a körhöz..." maxlength="60">
+      </div>
+    </div>
+
+    <!-- ================= KÉSZENLÉT / KETYEGŐ FÁZIS ================= -->
+    <div class="panel stage-panel" id="stage-panel">
+      <div>
+        <span class="topic-badge" id="topic-badge">Téma</span>
+        <div class="topic-text" id="topic-text">Kattints a gombra az induláshoz!</div>
+      </div>
+
+      <div class="bomb-arena">
+        <div class="bomb-ring" id="bomb-ring">
+          <span class="spark-dot"></span>
+          <span class="bomb-emoji" id="bomb-emoji">💣</span>
+        </div>
+      </div>
+
+      <div>
+        <!-- Indítás előtt -->
+        <div id="idle-controls">
+          <button type="button" class="btn-danger" id="start-bomb-btn">🔥 Gyújtsd meg a kanócot!</button>
+          <div class="action-row">
+            <button type="button" class="btn-secondary" id="reroll-topic-btn">🎲 Másik téma</button>
+          </div>
+        </div>
+
+        <!-- Ketyegés közben (érintésmentes körbeadás) -->
+        <div id="running-controls" class="hidden">
+          <div class="pass-hint">✋ Mondj egyet és add tovább a telefont!</div>
+          <button type="button" class="btn-ghost" id="abort-btn" style="font-size: 0.78rem; opacity: 0.7;">✕ Kör megszakítása</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= ROBBANÁS KÉPERNYŐ ================= -->
+    <div class="boom-panel hidden" id="boom-panel">
+      <div class="boom-icon">💥</div>
+      <div class="boom-title">BUMM!</div>
+      <div class="boom-penalty" id="boom-penalty">Akinél felrobbant a bomba, iszik 2 kortyot!</div>
+      <div class="boom-stats" id="boom-stats"></div>
+      <button type="button" class="btn-danger" id="new-round-btn" style="margin-top: 6px;">💣 Új kör (új téma)</button>
+      <button type="button" class="btn-secondary" id="back-settings-btn" style="width: 100%;">⚙️ Beállítások módosítása</button>
+    </div>
+  </div>
+
+  <script src="minijatekok.js"></script>
+  <script>
+    const STORAGE_SOUND = 'ivosjatek_sound_v1';
+
+    // =========================================================================
+    // AUDIO, REZGÉS ÉS KÉPERNYŐ ÉBREN TARTÁSA
+    // =========================================================================
+    let soundEnabled = localStorage.getItem(STORAGE_SOUND) !== 'false';
+    let audioCtx = null;
+    let wakeLock = null;
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (_) {}
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) {
+        wakeLock.release().catch(() => {});
+        wakeLock = null;
+      }
+    }
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) audioCtx = new AudioCtx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function triggerVibration(pattern) {
+      if (!soundEnabled) return;
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        try { navigator.vibrate(pattern); } catch (_) {}
+      }
+    }
+
+    function playTick(progress) {
+      if (!soundEnabled) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const freq = 520 + progress * 460;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = progress > 0.72 ? 'square' : 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.65, now + 0.045);
+
+      gain.gain.setValueAtTime(progress > 0.72 ? 0.13 : 0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.055);
+    }
+
+    function playClickSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(560, now + 0.055);
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    }
+
+    function playExplosion() {
+      if (!soundEnabled) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const duration = 0.85;
+      const bufferSize = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.5);
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1400, now);
+      filter.frequency.exponentialRampToValueAtTime(90, now + duration);
+
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.setValueAtTime(0.45, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(ctx.destination);
+      noise.start(now);
+
+      const sub = ctx.createOscillator();
+      const subGain = ctx.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(150, now);
+      sub.frequency.exponentialRampToValueAtTime(34, now + 0.45);
+      subGain.gain.setValueAtTime(0.42, now);
+      subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+      sub.connect(subGain);
+      subGain.connect(ctx.destination);
+      sub.start(now);
+      sub.stop(now + 0.52);
+    }
+
+    // =========================================================================
+    // ÁLLAPOT ÉS IDŐZÍTÉS
+    // =========================================================================
+    let selectedPack = 'all';
+    let selectedSpeed = 'random';
+    let topicQueue = [];
+    let currentTopic = null;
+
+    let isRunning = false;
+    let tickTimeout = null;
+    let pulseTimeout = null;
+    let startTime = 0;
+    let totalDuration = 0;
+    let explodeAt = 0;
+
+    // DOM
+    const soundToggleBtn = document.getElementById('sound-toggle-btn');
+    const setupPanel = document.getElementById('setup-panel');
+    const stagePanel = document.getElementById('stage-panel');
+    const boomPanel = document.getElementById('boom-panel');
+
+    const topicCountLabel = document.getElementById('topic-count-label');
+    const customTopicInput = document.getElementById('custom-topic-input');
+    const topicBadge = document.getElementById('topic-badge');
+    const topicText = document.getElementById('topic-text');
+    const bombRing = document.getElementById('bomb-ring');
+
+    const idleControls = document.getElementById('idle-controls');
+    const runningControls = document.getElementById('running-controls');
+    const boomPenalty = document.getElementById('boom-penalty');
+    const boomStats = document.getElementById('boom-stats');
+
+    function pickHiddenDurationMs(speed) {
+      if (speed === 'random') {
+        // Kiszámíthatatlan sávok: hirtelen rövidtől az extrém feszültig bármi lehet
+        const buckets = [
+          [7000, 14000],
+          [14000, 30000],
+          [30000, 58000]
+        ];
+        const [minMs, maxMs] = buckets[Math.floor(Math.random() * buckets.length)];
+        return minMs + Math.random() * (maxMs - minMs);
+      }
+      const ranges = {
+        fast: [10000, 20000],
+        normal: [15000, 35000],
+        long: [25000, 50000]
+      };
+      const [minMs, maxMs] = ranges[speed] || ranges.normal;
+      return minMs + Math.random() * (maxMs - minMs);
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getFilteredTopics() {
+      if (selectedPack === 'all') return BOMB_TOPICS;
+      return BOMB_TOPICS.filter(t => t.pack === selectedPack);
+    }
+
+    function refillTopicQueue() {
+      topicQueue = shuffle(getFilteredTopics());
+    }
+
+    function drawNextTopic() {
+      const custom = customTopicInput.value.trim();
+      if (custom) {
+        currentTopic = { pack: 'custom', text: custom };
+      } else {
+        if (topicQueue.length === 0) refillTopicQueue();
+        currentTopic = topicQueue.pop();
+      }
+      renderTopic();
+    }
+
+    function renderTopic() {
+      if (!currentTopic) return;
+      const labels = { classic: '🧠 Klasszikus téma', party: '🔥 Buli / 18+ téma', custom: '✏️ Saját téma' };
+      topicBadge.textContent = labels[currentTopic.pack] || 'Téma';
+      topicText.textContent = currentTopic.text;
+    }
+
+    function updateTopicCountUI() {
+      topicCountLabel.textContent = `${getFilteredTopics().length} téma`;
+    }
+
+    // =========================================================================
+    // BOMBA LOGIKA
+    // =========================================================================
+    function clearTimers() {
+      clearTimeout(tickTimeout);
+      clearTimeout(pulseTimeout);
+      tickTimeout = null;
+      pulseTimeout = null;
+    }
+
+    function resetVisualDanger() {
+      document.body.classList.remove('danger-mid', 'danger-high', 'exploded-flash');
+      bombRing.classList.remove('lit', 'tick-pulse', 'panic');
+    }
+
+    function startBomb() {
+      if (isRunning) return;
+      getAudioContext();
+      requestWakeLock();
+
+      if (customTopicInput.value.trim()) {
+        currentTopic = { pack: 'custom', text: customTopicInput.value.trim() };
+        renderTopic();
+      } else if (!currentTopic) {
+        drawNextTopic();
+      }
+
+      isRunning = true;
+      totalDuration = pickHiddenDurationMs(selectedSpeed);
+      startTime = performance.now();
+      explodeAt = startTime + totalDuration;
+
+      setupPanel.classList.add('hidden');
+      boomPanel.classList.add('hidden');
+      stagePanel.classList.remove('hidden');
+      idleControls.classList.add('hidden');
+      runningControls.classList.remove('hidden');
+
+      resetVisualDanger();
+      bombRing.classList.add('lit');
+
+      scheduleNextTick();
+    }
+
+    function scheduleNextTick() {
+      if (!isRunning) return;
+
+      const now = performance.now();
+      const remaining = explodeAt - now;
+      if (remaining <= 0) {
+        explodeBomb();
+        return;
+      }
+
+      const progress = Math.min(1, Math.max(0, (now - startTime) / totalDuration));
+
+      playTick(progress);
+      triggerVibration(progress > 0.72 ? 24 : 12);
+
+      bombRing.classList.add('tick-pulse');
+      clearTimeout(pulseTimeout);
+      pulseTimeout = setTimeout(() => bombRing.classList.remove('tick-pulse'), 90);
+
+      if (progress > 0.72) {
+        document.body.classList.remove('danger-mid');
+        document.body.classList.add('danger-high');
+        bombRing.classList.add('panic');
+      } else if (progress > 0.42) {
+        document.body.classList.add('danger-mid');
+      }
+
+      const nextInterval = Math.max(135, 760 * Math.pow(1 - progress, 1.35));
+      const delay = Math.min(nextInterval, remaining);
+      tickTimeout = setTimeout(scheduleNextTick, delay);
+    }
+
+    function explodeBomb() {
+      isRunning = false;
+      clearTimers();
+      releaseWakeLock();
+      resetVisualDanger();
+
+      document.body.classList.add('exploded-flash');
+      setTimeout(() => document.body.classList.remove('exploded-flash'), 500);
+
+      playExplosion();
+      triggerVibration([180, 60, 260, 60, 380]);
+
+      stagePanel.classList.add('hidden');
+      boomPanel.classList.remove('hidden');
+
+      const penalty = BOMB_PENALTIES[Math.floor(Math.random() * BOMB_PENALTIES.length)];
+      boomPenalty.textContent = penalty;
+      const secs = (totalDuration / 1000).toFixed(1).replace('.', ',');
+      boomStats.textContent = `Téma: ${currentTopic ? currentTopic.text : '–'} · ${secs} mp után robbant`;
+    }
+
+    function abortBomb() {
+      isRunning = false;
+      clearTimers();
+      releaseWakeLock();
+      resetVisualDanger();
+
+      setupPanel.classList.remove('hidden');
+      stagePanel.classList.remove('hidden');
+      boomPanel.classList.add('hidden');
+      idleControls.classList.remove('hidden');
+      runningControls.classList.add('hidden');
+    }
+
+    function startNewRound() {
+      customTopicInput.value = '';
+      drawNextTopic();
+      startBomb();
+    }
+
+    function updateSoundButtonUI() {
+      soundToggleBtn.textContent = soundEnabled ? '🔊' : '🔇';
+      soundToggleBtn.classList.toggle('muted', !soundEnabled);
+    }
+
+    // =========================================================================
+    // ESEMÉNYEK
+    // =========================================================================
+    document.querySelectorAll('#pack-grid .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (isRunning) return;
+        selectedPack = btn.dataset.pack;
+        document.querySelectorAll('#pack-grid .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+        refillTopicQueue();
+        updateTopicCountUI();
+        if (!customTopicInput.value.trim()) drawNextTopic();
+      });
+    });
+
+    document.querySelectorAll('#speed-grid .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (isRunning) return;
+        selectedSpeed = btn.dataset.speed;
+        document.querySelectorAll('#speed-grid .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    customTopicInput.addEventListener('input', () => {
+      const val = customTopicInput.value.trim();
+      if (val) {
+        currentTopic = { pack: 'custom', text: val };
+        renderTopic();
+      } else {
+        drawNextTopic();
+      }
+    });
+
+    document.getElementById('start-bomb-btn').addEventListener('click', startBomb);
+    document.getElementById('reroll-topic-btn').addEventListener('click', () => {
+      customTopicInput.value = '';
+      drawNextTopic();
+      playClickSound();
+    });
+    document.getElementById('abort-btn').addEventListener('click', abortBomb);
+    document.getElementById('new-round-btn').addEventListener('click', startNewRound);
+    document.getElementById('back-settings-btn').addEventListener('click', () => {
+      customTopicInput.value = '';
+      drawNextTopic();
+      abortBomb();
+    });
+
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem(STORAGE_SOUND, String(soundEnabled));
+      updateSoundButtonUI();
+      if (soundEnabled) {
+        getAudioContext();
+        playTick(0.2);
+        triggerVibration(12);
+      }
+    });
+
+    updateSoundButtonUI();
+    updateTopicCountUI();
+    refillTopicQueue();
+    drawNextTopic();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
