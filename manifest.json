@@ -1,0 +1,19 @@
+{
+  "name": "Körbejárós Ivós Játék",
+  "short_name": "Ivós Játék",
+  "description": "Egy telefon, egy társaság – kártyajáték és Buszozás offline is.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1117",
+  "theme_color": "#0f1117",
+  "icons": [
+    {
+      "src": "./images/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

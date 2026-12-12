@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Buszozás – Ivós Játék</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f1117">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="images/icon.png">
   <style>
     :root {
       --bg: #0f1117;
@@ -49,7 +54,13 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 14px;
-      gap: 8px;
+      gap: 6px;
+    }
+
+    .top-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     h1 { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; }
@@ -122,10 +133,26 @@
     .btn-ghost {
       background: transparent;
       color: var(--text-muted);
-      padding: 7px 10px;
-      font-size: 0.85rem;
+      padding: 7px 9px;
+      font-size: 0.84rem;
+      white-space: nowrap;
     }
     .btn-ghost:hover { color: var(--text); background: var(--surface-light); }
+
+    .btn-icon {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 32px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      line-height: 1;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .btn-icon:hover { background: var(--surface-light); }
+    .btn-icon.muted { opacity: 0.55; }
 
     .btn-danger {
       background: rgba(239, 68, 68, 0.15);
@@ -174,11 +201,12 @@
     .pill {
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--text-muted);
+      white-space: nowrap;
     }
 
     /* Playing Cards */
@@ -532,7 +560,10 @@
       <div class="top-bar">
         <button class="btn-ghost" id="quit-btn">← Kilépés</button>
         <span class="pill" id="phase-pill">1. Fázis · 1/5 kör</span>
-        <button class="btn-ghost" id="toggle-score-btn">🍺 Kortyszámláló</button>
+        <div class="top-bar-right">
+          <button type="button" class="btn-icon" id="sound-toggle-btn" title="Hang és rezgés ki/be" aria-label="Hang és rezgés ki- vagy bekapcsolása">🔊</button>
+          <button class="btn-ghost" id="toggle-score-btn" title="Kortyszámláló">🍺 Kortyok</button>
+        </div>
       </div>
 
       <!-- Lenyló kortyszámláló -->
@@ -640,6 +671,196 @@
 
   <script>
     // =========================================================================
+    // HANGEFFEKTEK (KÖZÖS ÁLLAPOT AZ INDEX.HTML-LEL) ÉS REZGÉS
+    // =========================================================================
+    const STORAGE_SOUND = 'ivosjatek_sound_v1';
+    let soundEnabled = localStorage.getItem(STORAGE_SOUND) !== 'false';
+    let audioCtx = null;
+
+    // Opcionálisan saját .mp3 / .wav hangfájlok a sounds/ mappából; üresen a Web Audio szól
+    const CUSTOM_SOUNDS = {
+      flip: '',     // kártyafordítás
+      tick: '',     // korty kiosztás (+1)
+      win: '',      // jó tipp / piramis találat
+      lose: '',     // rossz tipp / busz bukta
+      busWin: '',   // busz teljesítve
+      forfeit: ''   // feladom gomb
+    };
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) audioCtx = new AudioCtx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function triggerVibration(pattern) {
+      if (!soundEnabled) return;
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        try {
+          navigator.vibrate(pattern);
+        } catch (_) {}
+      }
+    }
+
+    function playSynthSound(type) {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+
+      if (type === 'flip') {
+        const bufferSize = Math.floor(ctx.sampleRate * 0.045);
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = noiseBuffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1600, now);
+        filter.Q.setValueAtTime(1.2, now);
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.08, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(ctx.destination);
+        noise.start(now);
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.055);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.065);
+        return;
+      }
+
+      if (type === 'tick') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.04);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+        return;
+      }
+
+      if (type === 'win') {
+        // Rövid, vidám felfelé ívelő csilingelés
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const t = now + idx * 0.06;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.12, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.18);
+        });
+        return;
+      }
+
+      if (type === 'lose') {
+        // Vicces lefelé konyuló baki-hang
+        [280, 195].forEach((freq, idx) => {
+          const t = now + idx * 0.11;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, t);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.78, t + 0.13);
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(900, t);
+          gain.gain.setValueAtTime(0.11, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.15);
+        });
+        return;
+      }
+
+      if (type === 'busWin') {
+        // Győzelmi fanfár a busz teljesítésekor
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const t = now + idx * 0.085;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.15, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.34);
+        });
+        return;
+      }
+
+      if (type === 'forfeit') {
+        // Szomorú harsona (3 lefelé csúszó hang)
+        [311.13, 293.66, 261.63].forEach((freq, idx) => {
+          const t = now + idx * 0.18;
+          const dur = idx === 2 ? 0.36 : 0.16;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, t);
+          if (idx === 2) {
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.85, t + dur);
+          }
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(750, t);
+          gain.gain.setValueAtTime(0.1, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        });
+      }
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      const src = CUSTOM_SOUNDS[type];
+      if (src) {
+        const audio = new Audio(src);
+        audio.volume = 0.8;
+        audio.play().catch(() => playSynthSound(type));
+      } else {
+        playSynthSound(type);
+      }
+    }
+
+    // =========================================================================
     // ALAPADATOK ÉS KÁRTYAPAKLI
     // =========================================================================
     const STORAGE_PLAYERS = 'ivosjatek_players_v1';
@@ -720,6 +941,7 @@
     const playerCountEl = document.getElementById('player-count');
     const setupErrorEl = document.getElementById('setup-error');
     const phasePill = document.getElementById('phase-pill');
+    const soundToggleBtn = document.getElementById('sound-toggle-btn');
     const scoreDrawer = document.getElementById('scoreboard-drawer');
 
     const phaseCollect = document.getElementById('phase-collect');
@@ -734,6 +956,12 @@
     // =========================================================================
     // SETUP & SCOREBOARD
     // =========================================================================
+    function updateSoundButtonUI() {
+      soundToggleBtn.textContent = soundEnabled ? '🔊' : '🔇';
+      soundToggleBtn.classList.toggle('muted', !soundEnabled);
+      soundToggleBtn.title = soundEnabled ? 'Hang és rezgés bekapcsolva (kattints a némításhoz)' : 'Némítva (kattints a bekapcsoláshoz)';
+    }
+
     function savePlayers() {
       localStorage.setItem(STORAGE_PLAYERS, JSON.stringify(players));
     }
@@ -810,6 +1038,8 @@
         return;
       }
 
+      getAudioContext();
+
       // 8+ főnél automatikusan 2 pakli, hogy biztosan elég legyen 5 lap/fő + 15 piramislapra
       const numDecks = players.length >= 8 ? 2 : 1;
       deck = createDeck(numDecks);
@@ -827,6 +1057,9 @@
 
       setupScreen.classList.add('hidden');
       gameScreen.classList.remove('hidden');
+
+      playSound('flip');
+      triggerVibration(15);
       startCollectTurn();
     }
 
@@ -949,11 +1182,15 @@
       const dist = document.getElementById('collect-distribute');
 
       if (won) {
+        playSound('win');
+        triggerVibration(25);
         fb.innerHTML = `<div class="feedback win">Eltaláltad! (${card.label}${card.symbol}) Kioszthatsz ${sips} kortyot!</div>`;
         renderDistributePicker(dist, sips, () => {
           dist.innerHTML = `<div class="feedback info" style="padding: 8px; font-size: 0.85rem;">Kortyok kiosztva és elkönyvelve!</div>`;
         });
       } else {
+        playSound('lose');
+        triggerVibration([70, 40, 110]);
         const isTie = (collectRound === 2 && card.val === hand[0].val) ||
                       (collectRound === 3 && (card.val === hand[0].val || card.val === hand[1].val));
         const extra = isTie ? ' Egyező lap!' : '';
@@ -981,6 +1218,8 @@
         `;
         container.querySelectorAll('.dist-player-btn').forEach(btn => {
           btn.addEventListener('click', () => {
+            playSound('tick');
+            triggerVibration(10);
             addDrink(btn.dataset.p, 1);
             remaining--;
             drawPicker();
@@ -991,6 +1230,8 @@
     }
 
     document.getElementById('collect-next-btn').addEventListener('click', () => {
+      playSound('flip');
+      triggerVibration(12);
       collectPlayerIdx++;
       if (collectPlayerIdx >= players.length) {
         collectPlayerIdx = 0;
@@ -1122,8 +1363,12 @@
       renderPyramidGrid();
 
       if (pendingMatches.length === 0) {
+        playSound('flip');
+        triggerVibration(15);
         resEl.innerHTML = `<div class="feedback info">Felfordítva: <strong>${flipped.label}${flipped.symbol}</strong> – Senkinek nincs egyező lapja.</div>`;
       } else {
+        playSound('win');
+        triggerVibration([40, 30, 60]);
         resEl.innerHTML = `<div class="feedback info">Felfordítva: <strong>${flipped.label}${flipped.symbol}</strong> – Találatok elbírálása...</div>`;
         openNextPyramidModal(flipped, item.sips);
       }
@@ -1165,6 +1410,8 @@
       `;
 
       const handleDrop = dropCount => {
+        playSound('tick');
+        triggerVibration(12);
         removeCardsFromHand(match.player, flipped.val, dropCount);
         renderPyramidHands();
         const totalSips = dropCount * rowSips;
@@ -1202,6 +1449,8 @@
         `;
         pyramidModalContent.querySelectorAll('.dist-player-btn').forEach(btn => {
           btn.addEventListener('click', () => {
+            playSound('tick');
+            triggerVibration(10);
             addDrink(btn.dataset.p, 1);
             rem--;
             draw();
@@ -1227,6 +1476,8 @@
           `${losers.join(', ')} egyaránt ${maxCards} lappal maradtak a kezükben. Ki szálljon fel a buszra?`;
 
         document.getElementById('tiebreak-random-btn').onclick = () => {
+          playSound('win');
+          triggerVibration(30);
           const picked = losers[Math.floor(Math.random() * losers.length)];
           startBusPhase(picked);
         };
@@ -1301,14 +1552,20 @@
       if (won) {
         busLastFailed = false;
         if (busRound === 5) {
+          playSound('busWin');
+          triggerVibration([50, 30, 50, 30, 120]);
           fb.innerHTML = `<div class="feedback win">LEHETETLEN, DE SIKERÜLT! 🎉 (${card.label}${card.symbol}) ${escapeHtml(busRider)} leszállt a buszról!</div>`;
           contBtn.textContent = 'Összesítés megtekintése →';
         } else {
+          playSound('win');
+          triggerVibration(25);
           fb.innerHTML = `<div class="feedback win">Talált! (${card.label}${card.symbol}) Jöhet a ${busRound + 1}. kör!${reshuffledNote}</div>`;
           contBtn.textContent = `Tovább a ${busRound + 1}. körre →`;
         }
       } else {
         busLastFailed = true;
+        playSound('lose');
+        triggerVibration([90, 40, 140]);
         const penalty = busRound;
         addDrink(busRider, penalty);
         fb.innerHTML = `<div class="feedback lose">Bukta! (${card.label}${card.symbol}) ${escapeHtml(busRider)} iszik ${penalty} kortyot, és indul elölről!${reshuffledNote}</div>`;
@@ -1319,6 +1576,8 @@
     }
 
     document.getElementById('bus-continue-btn').addEventListener('click', () => {
+      playSound('flip');
+      triggerVibration(12);
       if (busLastFailed) {
         busAttempts++;
         busRound = 1;
@@ -1333,6 +1592,8 @@
     });
 
     document.getElementById('bus-forfeit-btn').addEventListener('click', () => {
+      playSound('forfeit');
+      triggerVibration([100, 50, 180]);
       showEndScreen(true);
     });
 
@@ -1357,6 +1618,17 @@
     // =========================================================================
     // ESEMÉNYEK
     // =========================================================================
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem(STORAGE_SOUND, String(soundEnabled));
+      updateSoundButtonUI();
+      if (soundEnabled) {
+        getAudioContext();
+        playSound('tick');
+        triggerVibration(12);
+      }
+    });
+
     document.getElementById('add-player-btn').addEventListener('click', addPlayer);
     playerInput.addEventListener('keydown', e => { if (e.key === 'Enter') addPlayer(); });
     document.getElementById('start-btn').addEventListener('click', startGame);
@@ -1371,7 +1643,15 @@
       renderScoreboard();
     });
 
+    updateSoundButtonUI();
     renderPlayers();
+  </script>
+<script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
