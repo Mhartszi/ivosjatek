@@ -17,6 +17,7 @@
       --accent-personal: #a78bfa;
       --accent-chaos: #fb7185;
       --accent-custom: #34d399;
+      --accent-truth: #f59e0b;
       --primary: #6366f1;
       --primary-hover: #4f46e5;
     }
@@ -138,6 +139,24 @@
       background: var(--primary-hover);
     }
 
+    .btn-secondary {
+      background: var(--surface-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 14px 14px;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #2f3547;
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
     .btn-add {
       background: var(--surface-light);
       color: var(--text);
@@ -243,6 +262,80 @@
     .cat-btn.active[data-cat="chaos"] { border-color: var(--accent-chaos); background: rgba(251, 113, 133, 0.1); }
     .cat-btn.active[data-cat="custom"] { border-color: var(--accent-custom); background: rgba(52, 211, 153, 0.1); }
 
+    /* Felelsz vagy iszol kapcsoló */
+    .toggle-row {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toggle-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toggle-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .toggle-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      transition: background-color 0.2s, border-color 0.2s;
+      border-radius: 999px;
+    }
+
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      top: 3px;
+      background-color: var(--text-muted);
+      transition: transform 0.2s, background-color 0.2s;
+      border-radius: 50%;
+    }
+
+    .switch input:checked + .slider {
+      background-color: rgba(245, 158, 11, 0.22);
+      border-color: var(--accent-truth);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+      background-color: var(--accent-truth);
+    }
+
     /* Custom Cards Editor */
     .custom-toggle {
       width: 100%;
@@ -261,6 +354,7 @@
 
     .placeholder-btns {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       margin: 8px 0 12px;
     }
@@ -269,9 +363,67 @@
       background: var(--surface-light);
       color: var(--accent-custom);
       font-size: 0.8rem;
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-radius: 6px;
       border: 1px solid var(--border);
+    }
+
+    .tag-insert-btn:hover {
+      border-color: var(--accent-custom);
+    }
+
+    .custom-preview-box {
+      background: var(--bg);
+      border: 1px dashed rgba(52, 211, 153, 0.45);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .custom-preview-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-custom);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .custom-preview-hint {
+      font-size: 0.72rem;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--text-muted);
+    }
+
+    .custom-preview-text {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .custom-preview-empty {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-style: italic;
+      font-size: 0.84rem;
+    }
+
+    .inline-player-tag {
+      display: inline-block;
+      background: rgba(52, 211, 153, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+      font-weight: 700;
+      font-size: 0.82em;
+      padding: 0 6px;
+      border-radius: 6px;
+      white-space: nowrap;
     }
 
     .custom-card-list {
@@ -423,8 +575,8 @@
     .floating-avatar {
       position: absolute;
       bottom: 72px;
-      width: 170px;
-      height: 170px;
+      width: 150px;
+      height: 150px;
       z-index: 20;
       pointer-events: none;
       opacity: 0;
@@ -432,13 +584,13 @@
     }
 
     .floating-avatar.side-left {
-      left: -30px;
+      left: -25px;
       right: auto;
       transform: translateX(-115%) rotate(-14deg);
     }
 
     .floating-avatar.side-right {
-      right: -22px;
+      right: -25px;
       left: auto;
       transform: translateX(115%) rotate(14deg);
     }
@@ -516,7 +668,14 @@
     .game-controls {
       margin-top: 16px;
       display: flex;
-      gap: 10px;
+      gap: 8px;
+    }
+
+    .game-controls .btn-primary {
+      flex: 1;
+      width: auto;
+      padding: 14px 14px;
+      font-size: 0.95rem;
     }
 
     /* End Screen */
@@ -533,6 +692,79 @@
     .end-box p {
       color: var(--text-muted);
       margin-bottom: 24px;
+    }
+
+    /* ================= RANDOM FELUGRÓ ESEMÉNY (QTE) ================= */
+    .event-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(8, 10, 16, 0.86);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .event-modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: radial-gradient(circle at top, #23283a 0%, var(--surface) 70%);
+      border: 2px solid var(--accent-truth);
+      border-radius: 26px;
+      padding: 20px 18px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .event-modal-card.pop-in {
+      animation: eventPopIn 0.32s cubic-bezier(0.22, 1.32, 0.36, 1);
+    }
+
+    @keyframes eventPopIn {
+      0% { opacity: 0; transform: scale(0.76) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .event-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-truth);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .event-img {
+      width: 100%;
+      max-width: 310px;
+      max-height: 48dvh;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.6));
+      animation: avatarFloat 3s ease-in-out infinite;
+    }
+
+    .event-fallback-title {
+      font-size: 1.9rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin: 18px 0;
+    }
+
+    .event-subtitle {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      font-weight: 500;
+      padding: 0 6px;
+      margin-bottom: 4px;
     }
   </style>
 </head>
@@ -581,6 +813,17 @@
             <span class="cat-meta" id="count-custom">0 saját kártya</span>
           </button>
         </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-title">Felelsz vagy iszol kártyák</span>
+            <span class="toggle-meta" id="truth-meta">0 kártya bekeverve</span>
+          </div>
+          <label class="switch" aria-label="Felelsz vagy iszol kártyák be- és kikapcsolása">
+            <input type="checkbox" id="truth-toggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
       </div>
 
       <!-- Saját kártyák szerkesztő -->
@@ -590,14 +833,23 @@
         <div class="section-title"><span>Új saját kártya</span></div>
         <textarea id="custom-text" rows="3" placeholder="Pl.: Tippeljetek: {p1} hány percet késne el a saját esküvőjéről?"></textarea>
         <div class="placeholder-btns">
-          <button type="button" class="tag-insert-btn" data-insert="{p1}">+ {p1} beszúrása</button>
-          <button type="button" class="tag-insert-btn" data-insert="{p2}">+ {p2} beszúrása</button>
+          <button type="button" class="tag-insert-btn" data-insert="{p1}">+ 1. játékos</button>
+          <button type="button" class="tag-insert-btn" data-insert="{p2}">+ 2. játékos</button>
+          <button type="button" class="tag-insert-btn" data-insert="{p3}">+ 3. játékos</button>
+        </div>
+        <div class="custom-preview-box">
+          <div class="custom-preview-label">
+            <span>Élő előnézet</span>
+            <span class="custom-preview-hint" id="custom-preview-hint"></span>
+          </div>
+          <div class="custom-preview-text" id="custom-preview-text"></div>
         </div>
         <div class="input-row">
           <select id="custom-type">
             <option value="Tippelés">Tippelés</option>
             <option value="Párbaj">Párbaj / Szavazás</option>
             <option value="Csoportos">Csoportos</option>
+            <option value="Felelsz vagy iszol">Felelsz vagy iszol</option>
             <option value="Szabály">Szabály (3 kör)</option>
           </select>
           <button class="btn-add" id="save-custom-btn">Mentés</button>
@@ -638,13 +890,26 @@
       <div class="active-rules" id="active-rules"></div>
 
       <div class="game-controls" id="game-controls">
-        <button class="btn-primary" id="next-btn">Következő kártya →</button>
+        <button type="button" class="btn-secondary" id="reroll-btn" title="Nevek újrasorsolása ugyanazon a kártyán">🎲 Újra név</button>
+        <button type="button" class="btn-secondary" id="skip-btn" title="Kártya átugrása a szabálykörök csökkentése nélkül">⏭ Skip</button>
+        <button type="button" class="btn-primary" id="next-btn">Következő →</button>
       </div>
 
       <!-- Oldalról beúszó karakter konténer -->
       <div class="floating-avatar side-right" id="floating-avatar" aria-hidden="true"></div>
     </div>
 
+  </div>
+
+  <!-- ================= FELUGRÓ ESEMÉNY MODAL ================= -->
+  <div class="event-modal hidden" id="event-modal" role="dialog" aria-modal="true">
+    <div class="event-modal-card" id="event-modal-card">
+      <span class="event-pill" id="event-pill">⚡ Villámesemény</span>
+      <img id="event-img" class="event-img" src="" alt="">
+      <h2 id="event-fallback-title" class="event-fallback-title hidden"></h2>
+      <p class="event-subtitle" id="event-subtitle"></p>
+      <button type="button" class="btn-primary" id="event-continue-btn">Tovább →</button>
+    </div>
   </div>
 
   <script src="kartyak.js"></script>
@@ -661,6 +926,57 @@
       { id: 'csan',   src: 'images/csan.png',   aliases: ['csan', 'csanad', 'csani'] }
     ];
 
+    // =========================================================================
+    // RANDOM FELUGRÓ ESEMÉNYEK (QTE) BEÁLLÍTÁSA
+    // =========================================================================
+    const EVENT_MIN_GAP = 8;   // Minimum ennyi kártya telik el két esemény között
+    const EVENT_MAX_GAP = 14;  // Maximum ennyi kártya telik el két esemény között
+
+const RANDOM_EVENTS = [
+      {
+        id: 'mindenkiiszik',
+        title: 'MINDENKI ISZIK!',
+        img: 'images/mindenkiiszik.png',
+        subtitle: 'Koccintás! Mindenki húzzon meg egy rendes kortyot!',
+        accent: '#f59e0b'
+      },
+      {
+        id: 'cigiszunet',
+        title: 'CIGISZÜNET!',
+        img: 'images/cigiszunet.png',
+        subtitle: 'Pár perc pihi, utántöltés, levegőzés – aztán megyünk tovább!',
+        accent: '#38bdf8'
+      },
+      {
+        id: 'traktor',
+        title: 'TRAKTOROSOK ISZNAK!',
+        img: 'images/traktor.png',
+        subtitle: 'Akinek traktor van a poharában, most húzzon meg egy kortyot!',
+        accent: '#34d399'
+      },
+      {
+        id: 'teliszulinap',
+        title: 'AKI TÉLEN SZÜLETETT ISZIK!',
+        img: 'images/teliszulinap.png',
+        subtitle: 'December, január vagy február? Akkor ez most a ti körötök!',
+        accent: '#fb7185'
+      },
+      {
+        id: 'telefonkezelo',
+        title: 'BAZDMEG, TE ISZOL!',
+        img: 'images/telefonkezelo.png',
+        subtitle: 'Aki most a telefont kezeli és lapoz, iszik egy rendes kortyot!',
+        accent: '#a78bfa'
+      },
+      {
+        id: 'hanyas',
+        title: 'AKI MÁR HÁNYT MA, AZ ISZIK!',
+        img: 'images/hanyas.png',
+        subtitle: 'Ha megvolt már a taktikai mosdókör, jöhet rá egy bátorító korty!',
+        accent: '#84cc16'
+      }
+    ];
+
     // Milyen eséllyel ússzon be egy random karakter, ha nincs nevesített avatár a kártyán (0.5 = 50%)
     const RANDOM_AVATAR_CHANCE = 0.5;
     let lastShownAvatarId = null;
@@ -671,6 +987,10 @@
     AVATARS.forEach(a => {
       const img = new Image();
       img.src = a.src;
+    });
+    RANDOM_EVENTS.forEach(ev => {
+      const img = new Image();
+      img.src = ev.img;
     });
 
     function normalizeName(str) {
@@ -697,6 +1017,10 @@
       return candidates[Math.floor(Math.random() * candidates.length)];
     }
 
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
     // =========================================================================
     // ÁLLAPOT ÉS LOCALSTORAGE
     // =========================================================================
@@ -706,6 +1030,7 @@
     let players = JSON.parse(localStorage.getItem(STORAGE_PLAYERS) || '[]');
     let customCards = JSON.parse(localStorage.getItem(STORAGE_CUSTOM) || '[]');
     let selectedCategories = new Set(['warmup', 'personal', 'chaos', 'custom']);
+    let includeTruthOrDrink = true;
 
     // Játék közbeni állapot
     let deck = [];
@@ -714,6 +1039,11 @@
     let activeRules = [];
     let playerUsage = {};
     let lastP1 = null;
+
+    // Felugró esemény állapot
+    let cardsUntilNextEvent = 0;
+    let lastEventId = null;
+    let eventModalOpen = false;
 
     // DOM elemek
     const setupScreen = document.getElementById('setup-screen');
@@ -724,8 +1054,12 @@
     const setupErrorEl = document.getElementById('setup-error');
     const customEditorEl = document.getElementById('custom-editor');
     const customTextEl = document.getElementById('custom-text');
+    const customPreviewHintEl = document.getElementById('custom-preview-hint');
+    const customPreviewTextEl = document.getElementById('custom-preview-text');
     const customTypeEl = document.getElementById('custom-type');
     const customCardListEl = document.getElementById('custom-card-list');
+    const truthToggleEl = document.getElementById('truth-toggle');
+    const truthMetaEl = document.getElementById('truth-meta');
 
     const gameCardEl = document.getElementById('game-card');
     const floatingAvatarEl = document.getElementById('floating-avatar');
@@ -736,6 +1070,17 @@
     const cardCatEl = document.getElementById('card-category');
     const cardTextEl = document.getElementById('card-text');
     const activeRulesEl = document.getElementById('active-rules');
+
+    const rerollBtn = document.getElementById('reroll-btn');
+    const skipBtn = document.getElementById('skip-btn');
+
+    const eventModalEl = document.getElementById('event-modal');
+    const eventModalCardEl = document.getElementById('event-modal-card');
+    const eventPillEl = document.getElementById('event-pill');
+    const eventImgEl = document.getElementById('event-img');
+    const eventFallbackTitleEl = document.getElementById('event-fallback-title');
+    const eventSubtitleEl = document.getElementById('event-subtitle');
+    const eventContinueBtn = document.getElementById('event-continue-btn');
 
     // =========================================================================
     // SEGÉDFÜGGVÉNYEK
@@ -763,6 +1108,58 @@
       return a;
     }
 
+    function isCardAllowedByTruthToggle(card) {
+      return includeTruthOrDrink || card.type !== 'Felelsz vagy iszol';
+    }
+
+    // =========================================================================
+    // RANDOM ESEMÉNY MODAL LOGIKA
+    // =========================================================================
+    function pickRandomEvent() {
+      if (RANDOM_EVENTS.length === 0) return null;
+      const filtered = RANDOM_EVENTS.filter(ev => ev.id !== lastEventId);
+      const pool = filtered.length > 0 ? filtered : RANDOM_EVENTS;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function openRandomEventModal() {
+      const ev = pickRandomEvent();
+      if (!ev) {
+        proceedToNextCard({ skipActiveRuleTick: false });
+        return;
+      }
+
+      lastEventId = ev.id;
+      cardsUntilNextEvent = randomInt(EVENT_MIN_GAP, EVENT_MAX_GAP);
+      eventModalOpen = true;
+
+      const accent = ev.accent || '#f59e0b';
+      eventModalCardEl.style.borderColor = accent;
+      eventPillEl.style.color = accent;
+      eventPillEl.style.borderColor = accent;
+
+      eventImgEl.classList.remove('hidden');
+      eventFallbackTitleEl.classList.add('hidden');
+      eventFallbackTitleEl.textContent = ev.title;
+      eventImgEl.onerror = () => {
+        eventImgEl.classList.add('hidden');
+        eventFallbackTitleEl.classList.remove('hidden');
+      };
+      eventImgEl.src = ev.img;
+      eventImgEl.alt = ev.title;
+      eventSubtitleEl.textContent = ev.subtitle || '';
+
+      eventModalEl.classList.remove('hidden');
+      eventModalCardEl.classList.remove('pop-in');
+      void eventModalCardEl.offsetWidth;
+      eventModalCardEl.classList.add('pop-in');
+    }
+
+    function closeEventModal() {
+      eventModalOpen = false;
+      eventModalEl.classList.add('hidden');
+    }
+
     // =========================================================================
     // SETUP FELÜLET RENDERELÉS
     // =========================================================================
@@ -770,6 +1167,7 @@
       playerCountEl.textContent = `${players.length} fő`;
       if (players.length === 0) {
         playerListEl.innerHTML = '<span class="empty-hint">Adj hozzá legalább 2 játékost az induláshoz (3+ főnél jönnek a 3 neves kártyák is).</span>';
+        renderCustomPreview();
         return;
       }
 
@@ -786,6 +1184,8 @@
           </div>
         `;
       }).join('');
+
+      renderCustomPreview();
     }
 
     function addPlayer() {
@@ -811,10 +1211,10 @@
 
     function updateCategoryCounts() {
       const counts = {
-        warmup: DEFAULT_CARDS.filter(c => c.cat === 'warmup').length,
-        personal: DEFAULT_CARDS.filter(c => c.cat === 'personal').length,
-        chaos: DEFAULT_CARDS.filter(c => c.cat === 'chaos').length,
-        custom: customCards.length
+        warmup: DEFAULT_CARDS.filter(c => c.cat === 'warmup' && isCardAllowedByTruthToggle(c)).length,
+        personal: DEFAULT_CARDS.filter(c => c.cat === 'personal' && isCardAllowedByTruthToggle(c)).length,
+        chaos: DEFAULT_CARDS.filter(c => c.cat === 'chaos' && isCardAllowedByTruthToggle(c)).length,
+        custom: customCards.filter(c => isCardAllowedByTruthToggle(c)).length
       };
 
       document.getElementById('count-warmup').textContent = `${counts.warmup} kártya · Könnyed`;
@@ -822,9 +1222,49 @@
       document.getElementById('count-chaos').textContent = `${counts.chaos} kártya · Szabályok`;
       document.getElementById('count-custom').textContent = `${counts.custom} saját kártya`;
 
+      const truthCountInSelected = [...DEFAULT_CARDS, ...customCards].filter(
+        c => selectedCategories.has(c.cat) && c.type === 'Felelsz vagy iszol'
+      ).length;
+
+      truthMetaEl.textContent = includeTruthOrDrink
+        ? `${truthCountInSelected} kártya bekeverve`
+        : `Kikapcsolva (${truthCountInSelected} kártya kiszűrve)`;
+
       let total = 0;
       selectedCategories.forEach(cat => { total += counts[cat] || 0; });
       document.getElementById('selected-deck-size').textContent = `${total} kártya`;
+    }
+
+    function formatCustomEditorText(rawText, useRealNames = true) {
+      let safe = escapeHtml(rawText);
+      const p1Label = (useRealNames && players[0]) ? players[0] : '1. játékos';
+      const p2Label = (useRealNames && players[1]) ? players[1] : '2. játékos';
+      const p3Label = (useRealNames && players[2]) ? players[2] : '3. játékos';
+
+      const wrap = label => `<span class="inline-player-tag">${escapeHtml(label)}</span>`;
+      safe = safe.replaceAll('{p1}', wrap(p1Label));
+      safe = safe.replaceAll('{p2}', wrap(p2Label));
+      safe = safe.replaceAll('{p3}', wrap(p3Label));
+      return safe;
+    }
+
+    function renderCustomPreview() {
+      const raw = customTextEl.value.trim();
+      if (!raw) {
+        customPreviewHintEl.textContent = '';
+        customPreviewTextEl.innerHTML = '<span class="custom-preview-empty">Írj be egy szöveget, és itt látod élőben, hogyan jelenik meg...</span>';
+        return;
+      }
+
+      if (raw.includes('{p3}') && players.length < 3) {
+        customPreviewHintEl.textContent = '3+ főnél kerül be a pakliba';
+      } else if (players.length > 0 && (raw.includes('{p1}') || raw.includes('{p2}') || raw.includes('{p3}'))) {
+        customPreviewHintEl.textContent = 'Minta nevekkel';
+      } else {
+        customPreviewHintEl.textContent = '';
+      }
+
+      customPreviewTextEl.innerHTML = formatCustomEditorText(raw, true);
     }
 
     function renderCustomCards() {
@@ -837,7 +1277,7 @@
         <div class="custom-card-item">
           <div>
             <strong style="color: var(--accent-custom); font-size: 0.75rem;">${escapeHtml(c.type)}</strong><br>
-            ${escapeHtml(c.text)}
+            ${formatCustomEditorText(c.text, false)}
           </div>
           <button type="button" onclick="deleteCustomCard(${idx})">×</button>
         </div>
@@ -853,6 +1293,14 @@
     // =========================================================================
     // IGAZSÁGOS NÉVSORSOLÁS (1, 2 vagy 3 különböző játékos) ÉS JÁTÉKLOGIKA
     // =========================================================================
+    function getCardPlaceholderCount(card) {
+      if (!card || !card.text) return 0;
+      if (card.text.includes('{p3}')) return 3;
+      if (card.text.includes('{p2}')) return 2;
+      if (card.text.includes('{p1}')) return 1;
+      return 0;
+    }
+
     function pickPlayers(count) {
       const picked = [];
       for (let i = 0; i < count; i++) {
@@ -907,7 +1355,6 @@
       let chosen = null;
 
       if (matched.length > 0) {
-        // Max 1 karakter jelenik meg akkor is, ha 2 vagy 3 név van a kártyán
         chosen = pickOneAvatar(matched);
         cardsWithoutAvatar = 0;
       } else if (cardsWithoutAvatar >= 2 || Math.random() < RANDOM_AVATAR_CHANCE) {
@@ -926,7 +1373,6 @@
       const side = lastSide === 'left' ? 'right' : 'left';
       lastSide = side;
 
-      // Animáció tiszta újraindítása az adott oldalról
       floatingAvatarEl.style.transition = 'none';
       floatingAvatarEl.className = `floating-avatar side-${side}`;
       floatingAvatarEl.innerHTML = `<img src="${chosen.src}" alt="${chosen.id}" onerror="this.remove()">`;
@@ -946,7 +1392,7 @@
       const allCards = [...DEFAULT_CARDS, ...customCards];
       const filtered = allCards.filter(c => {
         if (!selectedCategories.has(c.cat)) return false;
-        // 3 neves kártyákat csak 3+ játékosnál keverünk bele
+        if (!isCardAllowedByTruthToggle(c)) return false;
         if (players.length < 3 && c.text.includes('{p3}')) return false;
         return true;
       });
@@ -965,6 +1411,9 @@
       lastP1 = null;
       lastShownAvatarId = null;
       cardsWithoutAvatar = 0;
+      cardsUntilNextEvent = randomInt(EVENT_MIN_GAP, EVENT_MAX_GAP);
+      lastEventId = null;
+      closeEventModal();
 
       setupScreen.classList.add('hidden');
       gameScreen.classList.remove('hidden');
@@ -1001,10 +1450,8 @@
       }
 
       const card = deck[currentIndex];
-      const needsP3 = card.text.includes('{p3}');
-      const needsP2 = card.text.includes('{p2}');
-      const needsP1 = card.text.includes('{p1}');
-      const neededCount = needsP3 ? 3 : (needsP2 ? 2 : (needsP1 ? 1 : 0));
+      const neededCount = getCardPlaceholderCount(card);
+      rerollBtn.disabled = neededCount === 0 || players.length < 2;
 
       let p1 = null, p2 = null, p3 = null;
       if (neededCount > 0) {
@@ -1029,26 +1476,49 @@
       renderActiveRules();
     }
 
-    function nextCard() {
+    function proceedToNextCard({ skipActiveRuleTick = false } = {}) {
       if (currentIndex >= deck.length) return;
 
-      activeRules = activeRules
-        .map(r => ({ ...r, remaining: r.remaining - 1 }))
-        .filter(r => r.remaining > 0);
+      if (!skipActiveRuleTick) {
+        activeRules = activeRules
+          .map(r => ({ ...r, remaining: r.remaining - 1 }))
+          .filter(r => r.remaining > 0);
 
-      if (currentResolvedCard && currentResolvedCard.duration) {
-        const rawLabel = currentResolvedCard.shortRule || currentResolvedCard.text;
-        activeRules.push({
-          label: formatCardText(rawLabel, currentResolvedCard.p1, currentResolvedCard.p2, currentResolvedCard.p3, false),
-          remaining: currentResolvedCard.duration
-        });
+        if (currentResolvedCard && currentResolvedCard.duration) {
+          const rawLabel = currentResolvedCard.shortRule || currentResolvedCard.text;
+          activeRules.push({
+            label: formatCardText(rawLabel, currentResolvedCard.p1, currentResolvedCard.p2, currentResolvedCard.p3, false),
+            remaining: currentResolvedCard.duration
+          });
+        }
       }
 
       currentIndex++;
       showCurrentCard();
     }
 
+    function nextCard({ skipActiveRuleTick = false } = {}) {
+      if (eventModalOpen || currentIndex >= deck.length) return;
+
+      if (!skipActiveRuleTick && RANDOM_EVENTS.length > 0 && currentIndex + 1 < deck.length) {
+        cardsUntilNextEvent--;
+        if (cardsUntilNextEvent <= 0) {
+          openRandomEventModal();
+          return;
+        }
+      }
+
+      proceedToNextCard({ skipActiveRuleTick });
+    }
+
+    function rerollCurrentNames() {
+      if (eventModalOpen || currentIndex >= deck.length || !currentResolvedCard) return;
+      if (getCardPlaceholderCount(currentResolvedCard) === 0) return;
+      showCurrentCard();
+    }
+
     function backToSetup() {
+      closeEventModal();
       hideFloatingAvatar();
       gameScreen.classList.add('hidden');
       setupScreen.classList.remove('hidden');
@@ -1076,9 +1546,19 @@
       });
     });
 
+    truthToggleEl.addEventListener('change', e => {
+      includeTruthOrDrink = e.target.checked;
+      updateCategoryCounts();
+    });
+
     document.getElementById('toggle-custom-btn').addEventListener('click', () => {
       customEditorEl.classList.toggle('hidden');
+      if (!customEditorEl.classList.contains('hidden')) {
+        renderCustomPreview();
+      }
     });
+
+    customTextEl.addEventListener('input', renderCustomPreview);
 
     document.querySelectorAll('.tag-insert-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1089,6 +1569,7 @@
         customTextEl.value = val.slice(0, start) + tag + val.slice(end);
         customTextEl.focus();
         customTextEl.selectionStart = customTextEl.selectionEnd = start + tag.length;
+        renderCustomPreview();
       });
     });
 
@@ -1108,18 +1589,35 @@
       customCards.push(newCard);
       saveCustomCards();
       customTextEl.value = '';
+      renderCustomPreview();
       renderCustomCards();
     });
 
+    eventContinueBtn.addEventListener('click', () => {
+      if (!eventModalOpen) return;
+      closeEventModal();
+      proceedToNextCard({ skipActiveRuleTick: false });
+    });
+
+    rerollBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      rerollCurrentNames();
+    });
+    skipBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      nextCard({ skipActiveRuleTick: true });
+    });
+
     document.getElementById('start-btn').addEventListener('click', startGame);
-    document.getElementById('next-btn').addEventListener('click', nextCard);
-    gameCardEl.addEventListener('click', nextCard);
+    document.getElementById('next-btn').addEventListener('click', () => nextCard());
+    gameCardEl.addEventListener('click', () => nextCard());
     document.getElementById('back-btn').addEventListener('click', backToSetup);
     document.getElementById('end-back-btn').addEventListener('click', backToSetup);
     document.getElementById('restart-btn').addEventListener('click', startGame);
 
     document.addEventListener('keydown', e => {
       if (gameScreen.classList.contains('hidden')) return;
+      if (eventModalOpen) return;
       if (e.code === 'Space' || e.code === 'ArrowRight') {
         e.preventDefault();
         nextCard();
@@ -1132,6 +1630,7 @@
     }, { passive: true });
 
     gameCardEl.addEventListener('touchend', e => {
+      if (eventModalOpen) return;
       const diff = touchStartX - e.changedTouches[0].screenX;
       if (diff > 50) nextCard();
     }, { passive: true });

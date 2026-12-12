@@ -101,6 +101,15 @@
     }
     .btn-primary:hover { background: var(--primary-hover); }
 
+    .btn-success {
+      background: var(--green);
+      color: #06281e;
+      padding: 13px 16px;
+      font-size: 0.95rem;
+      width: 100%;
+    }
+    .btn-success:hover { background: #059669; color: #fff; }
+
     .btn-secondary {
       background: var(--surface-light);
       color: var(--text);
@@ -237,7 +246,6 @@
 
     /* Choice Grids */
     .choice-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .choice-grid-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .choice-grid-num { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
 
     .choice-btn {
@@ -250,6 +258,7 @@
     }
     .choice-btn:hover { border-color: var(--primary); }
     .choice-btn.red-btn { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .choice-btn.green-btn { border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
     .choice-btn.num-btn { padding: 10px 4px; font-size: 0.95rem; }
 
     /* Feedback Banner */
@@ -301,8 +310,8 @@
       background: var(--surface-light);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 7px 11px;
-      font-size: 0.84rem;
+      padding: 8px 13px;
+      font-size: 0.86rem;
       border-radius: 999px;
     }
     .dist-player-btn:hover { border-color: var(--green); color: #6ee7b7; }
@@ -327,6 +336,69 @@
       width: 44px;
       text-align: right;
       margin-right: 4px;
+    }
+
+    /* Pyramid Decision Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 9, 14, 0.82);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      border-radius: 22px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+      animation: modalPop 0.22s cubic-bezier(0.2, 0.85, 0.3, 1);
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .modal-player {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .modal-sub {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+    .modal-cards {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 14px 0 18px;
+    }
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     /* Scoreboard */
@@ -360,7 +432,7 @@
       border-radius: 8px;
       background: var(--bg);
       border: 1px solid var(--border);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--text-muted);
     }
@@ -444,9 +516,9 @@
       <div class="panel">
         <div class="section-title"><span>Szabályok</span></div>
         <div class="rules-summary">
-          <div>• <strong>5 körös gyűjtés:</strong> Piros/fekete (1) → Kisebb/nagyobb (2) → Közte/kívül (3) → Szín (4) → Pontos szám (5 korty osztás / ivás).</div>
+          <div>• <strong>5 körös gyűjtés:</strong> Piros/fekete (1) → Kisebb/nagyobb (2) → Közte/kívül (3) → Van/nincs ilyen színed (4) → Pontos szám (5 korty osztás / ivás).</div>
           <div>• <strong>Ász = 14</strong>, egyező lapnál bármit mondtál, <strong>iszol</strong>.</div>
-          <div>• <strong>Piramis:</strong> 5–4–3–2–1 felépítés (alul 1, felül 5 korty), automatikus találatjelzéssel.</div>
+          <div>• <strong>Piramis:</strong> 5–4–3–2–1 felépítés (alul 1, felül 5 korty). Találatnál felugrik a lap, és eldöntheted, lerakod-e.</div>
           <div>• <strong>Busz:</strong> Akinek a legtöbb lapja marad, végigmegy mind az 5 körön – rontásnál elölről (vagy <em>Feladom</em> gomb).</div>
         </div>
       </div>
@@ -501,7 +573,6 @@
           <div class="pyramid-wrap" id="pyramid-grid"></div>
 
           <div id="pyramid-result"></div>
-          <div id="pyramid-distribute"></div>
 
           <button class="btn-primary" id="pyramid-action-btn" style="margin-top: 10px;">Következő lap felfordítása</button>
         </div>
@@ -560,6 +631,11 @@
       </div>
     </div>
 
+  </div>
+
+  <!-- PIRAMIS DÖNTÉSI FELUGRÓ ABLAK -->
+  <div class="modal-backdrop hidden" id="pyramid-modal">
+    <div class="modal-card" id="pyramid-modal-content"></div>
   </div>
 
   <script>
@@ -625,7 +701,9 @@
     const PYRAMID_ROWS = [5, 4, 3, 2, 1];
     let pyramidCards = []; // { row (1..5), sips (1..5), card, revealed }
     let pyramidIndex = 0;
-    let pendingDistributions = []; // { from, sips }
+    let pyramidModalOpen = false;
+    let pendingMatches = [];
+    let currentPyramidLog = [];
 
     // 3. fázis (Buszozás)
     let busRider = null;
@@ -649,6 +727,9 @@
     const phaseTiebreak = document.getElementById('phase-tiebreak');
     const phaseBus = document.getElementById('phase-bus');
     const phaseEnd = document.getElementById('phase-end');
+
+    const pyramidModal = document.getElementById('pyramid-modal');
+    const pyramidModalContent = document.getElementById('pyramid-modal-content');
 
     // =========================================================================
     // SETUP & SCOREBOARD
@@ -709,6 +790,7 @@
 
     function hideAllPhases() {
       [phaseCollect, phasePyramid, phaseTiebreak, phaseBus, phaseEnd].forEach(el => el.classList.add('hidden'));
+      closePyramidModal();
     }
 
     function drawCard(reshuffleIfEmpty = true) {
@@ -759,7 +841,10 @@
         const maxV = Math.max(handCards[0].val, handCards[1].val);
         return `Közte vagy kívül (${valLabel(minV)} és ${valLabel(maxV)})? (Egyező = bukó)`;
       }
-      if (round === 4) return 'Melyik szín jön ki?';
+      if (round === 4) {
+        const uniqueSuits = [...new Set(handCards.map(c => c.symbol))].join(' ');
+        return `Van már ilyen színed a lapjaid között? (Eddig: ${uniqueSuits})`;
+      }
       return 'Tippelj pontos számot! (Találat = 5 osztás, rontás = 5 ivás)';
     }
 
@@ -784,10 +869,11 @@
           <button class="choice-btn" data-val="outside">⬅️ ➡️ Kívül</button>
         `;
       } else if (round === 4) {
-        wrap.className = 'choice-grid-4';
-        wrap.innerHTML = SUITS.map(s => `
-          <button class="choice-btn ${s.color === 'red' ? 'red-btn' : ''}" data-val="${s.id}">${s.symbol} ${s.name}</button>
-        `).join('');
+        wrap.className = 'choice-grid-2';
+        wrap.innerHTML = `
+          <button class="choice-btn green-btn" data-val="has">✅ Van már ilyen</button>
+          <button class="choice-btn red-btn" data-val="no">❌ Nincs még ilyen</button>
+        `;
       } else {
         wrap.className = 'choice-grid-num';
         wrap.innerHTML = VALUES.map(v => `
@@ -814,7 +900,10 @@
         if (guess === 'between') return card.val > minV && card.val < maxV;
         return card.val < minV || card.val > maxV;
       }
-      if (round === 4) return card.suit === guess;
+      if (round === 4) {
+        const hasSuit = prevCards.some(c => c.suit === card.suit);
+        return guess === 'has' ? hasSuit : !hasSuit;
+      }
       return card.val === Number(guess);
     }
 
@@ -915,7 +1004,7 @@
     });
 
     // =========================================================================
-    // 2. FÁZIS: 5–4–3–2–1 PIRAMIS
+    // 2. FÁZIS: 5–4–3–2–1 PIRAMIS (FELUGRÓ DÖNTÉSI ABLAKKAL)
     // =========================================================================
     function startPyramidPhase() {
       hideAllPhases();
@@ -932,7 +1021,6 @@
 
       pyramidIndex = 0;
       document.getElementById('pyramid-result').innerHTML = '<div class="feedback info">Kattints a gombra vagy a kijelölt lapra a piramis indításához!</div>';
-      document.getElementById('pyramid-distribute').innerHTML = '';
       document.getElementById('pyramid-action-btn').textContent = '1. lap felfordítása (1 kortyos sor)';
 
       renderPyramidGrid();
@@ -981,7 +1069,26 @@
       }).join('');
     }
 
+    function closePyramidModal() {
+      pyramidModalOpen = false;
+      pyramidModal.classList.add('hidden');
+      pyramidModalContent.innerHTML = '';
+    }
+
+    function removeCardsFromHand(player, val, count) {
+      let removed = 0;
+      hands[player] = hands[player].filter(c => {
+        if (c.val === val && removed < count) {
+          removed++;
+          return false;
+        }
+        return true;
+      });
+    }
+
     function flipNextPyramidCard() {
+      if (pyramidModalOpen) return;
+
       if (pyramidIndex >= pyramidCards.length) {
         finishPyramidPhase();
         return;
@@ -992,31 +1099,19 @@
       pyramidIndex++;
 
       const flipped = item.card;
-      const matches = [];
+      pendingMatches = [];
+      currentPyramidLog = [];
 
       players.forEach(p => {
         const matched = hands[p].filter(c => c.val === flipped.val);
         if (matched.length > 0) {
-          hands[p] = hands[p].filter(c => c.val !== flipped.val);
-          matches.push({ player: p, count: matched.length, totalSips: matched.length * item.sips });
+          pendingMatches.push({ player: p, cards: matched });
         }
       });
 
       const resEl = document.getElementById('pyramid-result');
-      const distEl = document.getElementById('pyramid-distribute');
-      distEl.innerHTML = '';
-
-      if (matches.length === 0) {
-        resEl.innerHTML = `<div class="feedback info">Felfordítva: <strong>${flipped.label}${flipped.symbol}</strong> – Senkinek nincs egyező lapja.</div>`;
-      } else {
-        const listStr = matches.map(m => `<strong>${escapeHtml(m.player)}</strong> (${m.count} db → ${m.totalSips} korty)`).join(', ');
-        resEl.innerHTML = `<div class="feedback win">Felfordítva: <strong>${flipped.label}${flipped.symbol}</strong>! Találat: ${listStr}</div>`;
-
-        pendingDistributions = matches.map(m => ({ from: m.player, sips: m.totalSips }));
-        runNextPyramidDistribution(distEl);
-      }
-
       const btn = document.getElementById('pyramid-action-btn');
+
       if (pyramidIndex >= pyramidCards.length) {
         btn.textContent = 'Piramis vége → Ki száll fel a buszra?';
       } else {
@@ -1025,31 +1120,87 @@
       }
 
       renderPyramidGrid();
-      renderPyramidHands();
+
+      if (pendingMatches.length === 0) {
+        resEl.innerHTML = `<div class="feedback info">Felfordítva: <strong>${flipped.label}${flipped.symbol}</strong> – Senkinek nincs egyező lapja.</div>`;
+      } else {
+        resEl.innerHTML = `<div class="feedback info">Felfordítva: <strong>${flipped.label}${flipped.symbol}</strong> – Találatok elbírálása...</div>`;
+        openNextPyramidModal(flipped, item.sips);
+      }
     }
 
-    function runNextPyramidDistribution(container) {
-      if (pendingDistributions.length === 0) {
-        container.innerHTML = '';
+    function openNextPyramidModal(flipped, rowSips) {
+      if (pendingMatches.length === 0) {
+        closePyramidModal();
+        const summary = currentPyramidLog.join(' · ');
+        document.getElementById('pyramid-result').innerHTML =
+          `<div class="feedback win">Felfordítva: <strong>${flipped.label}${flipped.symbol}</strong> (${rowSips} korty) – ${summary}</div>`;
+        renderPyramidHands();
         return;
       }
-      const current = pendingDistributions.shift();
-      let rem = current.sips;
+
+      const match = pendingMatches.shift();
+      const count = match.cards.length;
+      pyramidModalOpen = true;
+      pyramidModal.classList.remove('hidden');
+
+      const dropButtonsHtml = count === 1
+        ? `<button type="button" class="btn-success" id="modal-drop-one">Lerakom (+${rowSips} korty osztás)</button>`
+        : `
+          <button type="button" class="btn-success" id="modal-drop-all">Lerakom mindet (${count} db · +${count * rowSips} korty)</button>
+          <button type="button" class="btn-primary" id="modal-drop-one">Csak 1-et rakok le (+${rowSips} korty)</button>
+        `;
+
+      pyramidModalContent.innerHTML = `
+        <div class="modal-tag">${rowSips} kortyos sor · Piramis: ${flipped.label}${flipped.symbol}</div>
+        <div class="modal-player">${escapeHtml(match.player)}</div>
+        <div class="modal-sub">Van egyező lapod! Lerakod, vagy megtartod későbbre?</div>
+        <div class="modal-cards">
+          ${match.cards.map(c => renderCardHtml(c)).join('')}
+        </div>
+        <div class="modal-actions">
+          ${dropButtonsHtml}
+          <button type="button" class="btn-secondary" id="modal-keep" style="width: 100%;">Megtartom</button>
+        </div>
+      `;
+
+      const handleDrop = dropCount => {
+        removeCardsFromHand(match.player, flipped.val, dropCount);
+        renderPyramidHands();
+        const totalSips = dropCount * rowSips;
+        showModalSipDistribution(match.player, dropCount, totalSips, flipped, rowSips);
+      };
+
+      const dropOneBtn = document.getElementById('modal-drop-one');
+      if (dropOneBtn) dropOneBtn.addEventListener('click', () => handleDrop(1));
+
+      const dropAllBtn = document.getElementById('modal-drop-all');
+      if (dropAllBtn) dropAllBtn.addEventListener('click', () => handleDrop(count));
+
+      document.getElementById('modal-keep').addEventListener('click', () => {
+        currentPyramidLog.push(`${escapeHtml(match.player)} megtartotta`);
+        openNextPyramidModal(flipped, rowSips);
+      });
+    }
+
+    function showModalSipDistribution(player, dropCount, totalSips, flipped, rowSips) {
+      let rem = totalSips;
 
       function draw() {
         if (rem <= 0) {
-          runNextPyramidDistribution(container);
+          currentPyramidLog.push(`<strong>${escapeHtml(player)}</strong> lerakott ${dropCount} db-ot (${totalSips} korty)`);
+          openNextPyramidModal(flipped, rowSips);
           return;
         }
-        container.innerHTML = `
-          <div class="dist-box">
-            <div class="dist-label"><strong>${escapeHtml(current.from)}</strong> oszt ki kortyot (még <strong>${rem}</strong> db):</div>
-            <div class="dist-btns">
-              ${players.map(p => `<button type="button" class="dist-player-btn" data-p="${escapeHtml(p)}">${escapeHtml(p)} (+1)</button>`).join('')}
-            </div>
+        pyramidModalContent.innerHTML = `
+          <div class="modal-tag">${rowSips} kortyos sor</div>
+          <div class="modal-player">${escapeHtml(player)} oszt!</div>
+          <div class="modal-sub">Kinek adod a kortyot? (Még <strong>${rem}</strong> db)</div>
+          <div class="dist-btns" style="margin-top: 12px;">
+            ${players.map(p => `<button type="button" class="dist-player-btn" data-p="${escapeHtml(p)}">${escapeHtml(p)} (+1)</button>`).join('')}
           </div>
         `;
-        container.querySelectorAll('.dist-player-btn').forEach(btn => {
+        pyramidModalContent.querySelectorAll('.dist-player-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             addDrink(btn.dataset.p, 1);
             rem--;
@@ -1110,7 +1261,7 @@
       document.getElementById('bus-rider-title').textContent = `🚌 Buszon: ${busRider}`;
       document.getElementById('bus-attempt-pill').textContent = `${busAttempts}. próbálkozás`;
 
-      const stepNames = ['1. Szín', '2. Kis/Nagy', '3. Köz/Kív', '4. Figura', '5. Szám'];
+      const stepNames = ['1. P/F', '2. Kis/Nagy', '3. Köz/Kív', '4. Van/Nincs', '5. Szám'];
       document.getElementById('bus-steps').innerHTML = stepNames.map((label, idx) => {
         const num = idx + 1;
         const cls = num < busRound ? 'done' : (num === busRound ? 'active' : '');
@@ -1211,6 +1362,7 @@
     document.getElementById('start-btn').addEventListener('click', startGame);
     document.getElementById('play-again-btn').addEventListener('click', startGame);
     document.getElementById('quit-btn').addEventListener('click', () => {
+      closePyramidModal();
       gameScreen.classList.add('hidden');
       setupScreen.classList.remove('hidden');
     });
