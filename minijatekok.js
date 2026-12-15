@@ -3,18 +3,34 @@
 // =========================================================================
 
 const BOMB_TOPICS = [
-  // Klasszikus / pörgős
-  { pack: 'classic', text: 'Sörmárkák' },
-  { pack: 'classic', text: 'Röviditalok és koktélok' },
-  { pack: 'classic', text: 'Magyar városok' },
-  { pack: 'classic', text: 'Európai fővárosok' },
+  // Saját lista – Klasszikus / pörgős
   { pack: 'classic', text: 'Autómárkák' },
+  { pack: 'classic', text: 'Sörmárkák' },
+  { pack: 'classic', text: 'Fővárosok' },
+  { pack: 'classic', text: 'Országok' },
+  { pack: 'classic', text: 'Energiaitalmárkák' },
+  { pack: 'classic', text: 'Family Guy karakterek' },
+  { pack: 'classic', text: 'Marvel karakterek' },
+  { pack: 'classic', text: 'DC karakterek' },
+  { pack: 'classic', text: 'Magyar youtuberek' },
+  { pack: 'classic', text: 'Videójátékok' },
+  { pack: 'classic', text: 'Italok' },
+  { pack: 'classic', text: 'Üdítőmárkák' },
+  { pack: 'classic', text: 'Hungarikumok' },
+  { pack: 'classic', text: 'Gyorséttermek' },
+  { pack: 'classic', text: 'Üzletláncok' },
+  { pack: 'classic', text: 'Nintendo karakterek' },
+  { pack: 'classic', text: 'Egyetemek' },
+  { pack: 'classic', text: 'Star Wars karakterek' },
+  { pack: 'classic', text: 'Whiskey márkák' },
+  { pack: 'classic', text: 'Vodka márkák' },
+
+  // Korábbi klasszikus témák (duplikációk nélkül)
+  { pack: 'classic', text: 'Magyar városok' },
   { pack: 'classic', text: 'Focicsapatok' },
   { pack: 'classic', text: 'Dolgok, amik a hűtőben vannak' },
   { pack: 'classic', text: 'Dolgok, amik elférnek a zsebedben' },
-  { pack: 'classic', text: 'Gyorséttermi kaják' },
   { pack: 'classic', text: 'Film- vagy sorozatcímek' },
-  { pack: 'classic', text: 'Videójátékok' },
   { pack: 'classic', text: 'Magyar zenekarok / előadók' },
   { pack: 'classic', text: 'Külföldi zenekarok / előadók' },
   { pack: 'classic', text: 'Állatok, amiknek négy lába van' },
@@ -22,8 +38,6 @@ const BOMB_TOPICS = [
   { pack: 'classic', text: 'Sportágak' },
   { pack: 'classic', text: 'Pizza feltétek' },
   { pack: 'classic', text: 'Telefonos appok' },
-  { pack: 'classic', text: 'Üdítők és energiaitalok' },
-  { pack: 'classic', text: 'Szuperhősök vagy filmes főgonoszok' },
   { pack: 'classic', text: 'Szakmák / munkakörök' },
   { pack: 'classic', text: 'Dolgok a fürdőszobában' },
   { pack: 'classic', text: 'Hangszer nevek' },
@@ -34,6 +48,8 @@ const BOMB_TOPICS = [
   { pack: 'classic', text: 'Sztárok vagy celebek' },
 
   // Buli / 18+
+  { pack: 'party', text: 'South Park karakterek' },
+  { pack: 'party', text: 'Pornószínészek' },
   { pack: 'party', text: 'Kifogások, ha elkéstél' },
   { pack: 'party', text: 'Helyek, ahol ciki elaludni' },
   { pack: 'party', text: 'Dolgok, amiket részegen sose szabad csinálni' },
@@ -64,6 +80,9 @@ const BOMB_PENALTIES = [
   'Akinél robbant, húzzon meg 2 nagy kortyot, a többiek pedig koccintsanak rá!'
 ];
 
+// =========================================================================
+// KÜLÖNÁLLÓ PÖRGETŐKERÉK (kerek.html) ALAP SZELETEI
+// =========================================================================
 const WHEEL_DRINK_SLICES = [
   { label: 'Igyál 1 kortyot', sub: 'Könnyed bemelegítés – egy rendes korty!', mood: 'lose' },
   { label: 'Osztasz 2 kortyot', sub: 'Válaszd ki, ki(k) igyák meg a 2 kortyot!', mood: 'win' },
@@ -78,5 +97,138 @@ const WHEEL_DRINK_SLICES = [
 ];
 
 const WHEEL_DEFAULT_CUSTOM_SLICES = [
-  'Sör', 'Fröccs', 'Feles', 'Megúsztad', 'Dupla korty', 'Közös koccintás'
+  'Sör', 'Traktor', 'Fröccs', 'Whiskey-kóla', 'Szörpi', 'Megúsztad'
+];
+
+// =========================================================================
+// RANDOM KERÉK KÖRÖK A FŐ JÁTÉKBA ÉS A PÖRGETŐKERÉKBE (T-20)
+// weight = mekkora eséllyel dobja be a többihez képest
+// =========================================================================
+const WHEEL_EVENT_MODES = [
+  {
+    id: 'who_drinks',
+    weight: 3,
+    kind: 'all_players',
+    title: '🎡 Ki iszik?',
+    subtitle: 'Az összes játékos rajta van a keréken – akinél megáll, az iszik!',
+    resultText: '{winner} kipörgött! Húzz meg 2 rendes kortyot!'
+  },
+  {
+    id: 'player_sips',
+    weight: 3,
+    kind: 'single_player_slices',
+    title: '🎡 Szerencsekerék: {p1}',
+    subtitle: 'Pörgessük ki, mi lesz {p1} sorsa ebben a körben!',
+    slices: [
+      { label: '1 korty', sub: '{p1}, igyál 1 kortyot!', mood: 'lose' },
+      { label: '2 korty', sub: '{p1}, igyál 2 kortyot!', mood: 'lose' },
+      { label: 'Nem iszik', sub: '{p1} megúszta ezt a kört!', mood: 'win' },
+      { label: '1 korty osztás', sub: '{p1}, ossz ki 1 kortyot bárkinek!', mood: 'win' },
+      { label: '2 korty osztás', sub: '{p1}, ossz ki 2 kortyot a társaságban!', mood: 'win' }
+    ]
+  },
+  {
+    id: 'next_drink',
+    weight: 1,
+    kind: 'single_player_slices',
+    title: '🍺 Mit iszik kövire {p1}?',
+    subtitle: 'A kerék dönti el, mi lesz {p1} következő itala!',
+    slices: [
+      { label: 'Sör', sub: '{p1} következő itala egy jó hideg Sör!', mood: 'lose' },
+      { label: 'Traktor', sub: '{p1} következő itala egy Traktor!', mood: 'lose' },
+      { label: 'Fröccs', sub: '{p1} következő itala egy Fröccs!', mood: 'lose' },
+      { label: 'Whiskey-kóla', sub: '{p1} következő itala egy Whiskey-kóla!', mood: 'lose' },
+      { label: 'Szörpi', sub: '{p1} következő itala egy Szörpi!', mood: 'lose' }
+    ]
+  },
+  {
+    id: 'neighbors_glasses',
+    weight: 1,
+    kind: 'all_players',
+    title: '🥃 Szomszédok pohara',
+    subtitle: 'Az összes játékos a keréken – aki kipörög, a mellette ülők poharából iszik!',
+    resultText: '{winner} kipörgött! Igyál egy-egy kortyot mindkét melletted ülő poharából!'
+  },
+  {
+    id: 'elimination',
+    weight: 2,
+    kind: 'elimination',
+    minPlayers: 3,
+    title: '☠️ Kiesős Kerék (Veszélyzóna)',
+    subtitle: 'Aki kipörög, az kiesik! 5 főnél indulnak a kortyok (1, 2, 3...), az utolsó 2 pedig VESZÉLYZÓNÁBA kerül!',
+    dangerZoneTitle: '⚠️ VESZÉLYZÓNA! ⚠️',
+    dangerZoneText: '{finalist1} és {finalist2} maradt utoljára! Egy rövid, vagy 5-5 korty egymás poharából!',
+    // Ha a listában szerepel Mátész, amíg több mint 2 játékos van bent, nem eshet ki
+    riggedFinalistAliases: ['matesz', 'mate', 'matyas']
+  }
+  
+];
+const FLASH_5SEC_PROMPTS = [
+  'Sorolj fel 3 dolgot, amit sosem vinnél magaddal egy lakatlan szigetre!',
+  'Mondj 3 kifogást, amivel le lehet mondani egy programot az utolsó percben!',
+  'Sorolj fel 3 olyan italt, amitől másnap garantált a fejfájás!',
+  'Mondj 3 dolgot, amit részegen sosem szabadna megírni üzenetben!',
+  'Sorolj fel 3 gyorséttermi kaját, ami hajnali 3-kor a legjobban esik!',
+  'Mondj 3 magyar várost, ahol már voltál!',
+  'Sorolj fel 3 focicsapatot a Premier League-ből!',
+  'Mondj 3 olyan dolgot, amit az első randin ciki lenne csinálni!',
+  'Sorolj fel 3 filmet, amit legalább kétszer láttál!',
+  'Mondj 3 olyan zenekart vagy előadót, akire mindenki bulizik!',
+  'Sorolj fel 3 dolgot, ami most a zsebedben vagy a táskádban van!',
+  'Mondj 3 olyan kaját, amit utálsz!',
+  'Sorolj fel 3 videójátékot, amivel sokat játszottál!',
+  'Mondj 3 autómárkát, ami „B” vagy „M” betűvel kezdődik!',
+  'Sorolj fel 3 dolgot, ami tuti ott van egy magyar házibuliban!',
+  'Mondj 3 szuperképességet, amit elfogadnál!',
+  'Sorolj fel 3 olyan munkát, amit pénzért sem csinálnál!',
+  'Mondj 3 híres embert, akivel meginnál egy sört!',
+  'Sorolj fel 3 dolgot, amire a legtöbb pénzed elmegy!',
+  'Mondj 3 olyan helyet, ahol ciki lenne elaludni!',
+  'Sorolj fel 3 koktélt vagy röviditalt!',
+  'Mondj 3 sorozatot, amit ledaráltál!',
+  'Sorolj fel 3 dolgot, amit a szüleidnek sosem mesélnél el!',
+  'Mondj 3 olyan állatot, amit nem tartanál otthon!',
+  'Sorolj fel 3 tantárgyat, amit a legjobban utáltál suliban!',
+  'Mondj 3 olyan appot a telefonodon, amit naponta megnyitsz!',
+  'Sorolj fel 3 okot, amiért megérdemelsz ma még egy kört!',
+  'Mondj 3 országot, ahová szívesen elutaznál!'
+];
+const WAVELENGTH_TOPICS = [
+  'Premier League focicsapat',
+  'Gyorsétteremlánc',
+  'Magyar város',
+  'Rövidital vagy pia',
+  'Autómárka',
+  'Film vagy sorozat',
+  'Világhírű focista',
+  'Szuperhős vagy filmes karakter',
+  'Magyar kaja',
+  'Videójáték',
+  'Zenekar vagy előadó',
+  'Állat',
+  'Iskolai tantárgy',
+  'Ország vagy nyaralóhely',
+  'Telefonos alkalmazás',
+  'Híres magyar ember',
+  'Sportág',
+  'Üdítő vagy energiaital',
+  'Kifogás késésre',
+  'Édesség vagy csoki',
+  'Ruhamárka',
+  'Hangszer',
+  'Házimunka',
+  'Kocsma vagy bulihelyszín',
+  'Szín',
+  'Hónap az évben',
+  'Mesefilm',
+  'Reggeli kaja',
+  'Társasjáték vagy kártyajáték',
+  'Szuperhatalom / képesség'
+];
+const SPY_LOCATIONS = [
+  'Szauna', 'Győri vasútállomás', 'Házibuli', 'Strand', 'Mozi',
+  'Edzőterem', 'Kocsma', 'Repülőtér', 'Kórház', 'Egyetemi előadó',
+  'Zenei fesztivál', 'Pizzéria', 'Kaszinó', 'Bank', 'IKEA áruház',
+  'Kemping', 'Szőlőhegy', 'Fodrászat', 'Esküvő', 'Rendőrség',
+  'Focistadion', 'Börtön', 'Múzeum', 'Benzinkút', 'Állatkert'
 ];

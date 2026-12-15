@@ -22,6 +22,7 @@
       --amber: #f59e0b;
       --green: #10b981;
       --pink: #fb7185;
+      --danger: #ef4444;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -102,12 +103,20 @@
     }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
 
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      padding: 13px 18px;
+      font-size: 0.96rem;
+      width: 100%;
+    }
+
     .btn-secondary {
       background: var(--surface-light);
       color: var(--text);
       border: 1px solid var(--border);
       padding: 10px 14px;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
     }
     .btn-secondary:hover:not(:disabled) { background: #2f3547; }
 
@@ -142,7 +151,7 @@
       color: var(--text-muted);
     }
 
-    /* Mode Tabs */
+    /* Main Mode Tabs */
     .mode-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -151,19 +160,47 @@
       border: 1px solid var(--border);
       padding: 5px;
       border-radius: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .mode-tab {
       background: transparent;
       color: var(--text-muted);
       padding: 9px 6px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       border-radius: 10px;
     }
     .mode-tab.active {
       background: var(--primary);
       color: #fff;
+    }
+
+    /* Event sub-mode picker */
+    .event-picker {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .event-pill-btn {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      font-size: 0.8rem;
+      border-radius: 10px;
+      justify-content: flex-start;
+    }
+    .event-pill-btn.active {
+      background: rgba(99, 102, 241, 0.18);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .event-pill-btn.danger-mode.active {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--danger);
+      color: #fecaca;
     }
 
     /* Panels */
@@ -176,7 +213,7 @@
     }
 
     .section-title {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
       letter-spacing: 0.07em;
       color: var(--text-muted);
@@ -185,6 +222,34 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+    }
+
+    /* Active Event Header inside wheel panel */
+    .event-header {
+      text-align: center;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .event-header-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .event-header-sub {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .event-header-actions {
+      margin-top: 8px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     /* Wheel Stage */
@@ -193,7 +258,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 8px 0 6px;
+      padding: 6px 0;
     }
 
     .wheel-pointer {
@@ -216,7 +281,7 @@
     .wheel-container {
       position: relative;
       width: 100%;
-      max-width: 330px;
+      max-width: 320px;
       aspect-ratio: 1 / 1;
       display: flex;
       align-items: center;
@@ -233,13 +298,13 @@
 
     .wheel-center-btn {
       position: absolute;
-      width: 66px;
-      height: 66px;
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
       background: var(--bg);
       color: var(--text);
       border: 4px solid var(--amber);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
       letter-spacing: 0.03em;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
@@ -270,21 +335,34 @@
       animation: resultPop 0.3s cubic-bezier(0.22, 1.3, 0.36, 1);
     }
 
+    .result-box.danger-zone {
+      background: radial-gradient(circle at top, rgba(239, 68, 68, 0.26) 0%, #151018 75%);
+      border-color: var(--danger);
+      box-shadow: 0 0 32px rgba(239, 68, 68, 0.4);
+    }
+
     @keyframes resultPop {
       0% { transform: scale(0.92); }
       100% { transform: scale(1); }
     }
 
+    .result-avatars-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 4px;
+    }
+
     .result-avatar {
-      width: 72px;
-      height: 72px;
+      width: 70px;
+      height: 70px;
       object-fit: contain;
       filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5));
-      margin-bottom: 2px;
     }
 
     .result-title {
-      font-size: 1.25rem;
+      font-size: 1.24rem;
       font-weight: 800;
       line-height: 1.25;
     }
@@ -293,6 +371,39 @@
       color: var(--text-muted);
       font-size: 0.88rem;
     }
+
+    .danger-badge {
+      display: inline-block;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    /* Elimination log */
+    .elim-log {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .elim-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .elim-pill strong { color: var(--text); }
+    .elim-pill.has-sips { border-color: rgba(245, 158, 11, 0.45); color: var(--amber); }
 
     /* Inputs & Chips */
     .input-row {
@@ -350,24 +461,6 @@
       font-size: 0.84rem;
       font-style: italic;
     }
-
-    /* History */
-    .history-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .history-pill {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .history-pill strong { color: var(--text); }
   </style>
 </head>
 <body>
@@ -381,17 +474,33 @@
     </div>
 
     <h1>🎡 Pörgetőkerék</h1>
-    <p class="subtitle">Pörgess feladatot, sorsolj ki egy embert, vagy rakj össze saját kereket!</p>
+    <p class="subtitle">Teszteld az új bulis kerék köröket, vagy rakj össze saját kereket!</p>
 
-    <!-- Mód választó -->
+    <!-- Fő mód választó -->
     <div class="mode-tabs" role="tablist">
-      <button type="button" class="mode-tab active" data-mode="drink">🍺 Ivós kerék</button>
-      <button type="button" class="mode-tab" data-mode="players">👥 Ki iszik?</button>
+      <button type="button" class="mode-tab active" data-mode="events">⚡ Buli körök</button>
+      <button type="button" class="mode-tab" data-mode="classic">🍺 Klasszikus</button>
       <button type="button" class="mode-tab" data-mode="custom">✏️ Saját</button>
+    </div>
+
+    <!-- 5 új buli kör választója -->
+    <div class="event-picker" id="event-picker">
+      <button type="button" class="event-pill-btn" data-event="random">🎲 Véletlen kör</button>
+      <button type="button" class="event-pill-btn active" data-event="who_drinks">🍺 Ki iszik?</button>
+      <button type="button" class="event-pill-btn" data-event="player_sips">🎯 Korty / Osztás</button>
+      <button type="button" class="event-pill-btn" data-event="next_drink">🥤 Kövi ital</button>
+      <button type="button" class="event-pill-btn" data-event="neighbors_glasses">🥃 Szomszédok</button>
+      <button type="button" class="event-pill-btn danger-mode" data-event="elimination">☠️ Veszélyzóna</button>
     </div>
 
     <!-- Kerék panel -->
     <div class="panel">
+      <div class="event-header hidden" id="event-header">
+        <div class="event-header-title" id="event-header-title"></div>
+        <div class="event-header-sub" id="event-header-sub"></div>
+        <div class="event-header-actions" id="event-header-actions"></div>
+      </div>
+
       <div class="wheel-stage">
         <div class="wheel-pointer" id="wheel-pointer"></div>
         <div class="wheel-container">
@@ -399,6 +508,8 @@
           <button type="button" class="wheel-center-btn" id="center-spin-btn">PÖRGESS</button>
         </div>
       </div>
+
+      <div class="elim-log hidden" id="elim-log"></div>
 
       <div class="result-box" id="result-box">
         <div class="result-title" style="font-size: 1.05rem; color: var(--text-muted);">Készen állsz?</div>
@@ -408,42 +519,34 @@
       <button type="button" class="btn-primary" id="spin-btn" style="margin-top: 12px;">🎰 Pörgetés!</button>
     </div>
 
-    <!-- Játékos szerkesztő (csak "Ki iszik?" módban) -->
-    <div class="panel hidden" id="players-panel">
+    <!-- Játékos szerkesztő (Buli körökhöz) -->
+    <div class="panel" id="players-panel">
       <div class="section-title">
-        <span>Játékosok a keréken (közös lista)</span>
+        <span>Játékosok (közös lista az alapjátékkal)</span>
         <span id="player-count">0 fő</span>
       </div>
       <div class="input-row">
-        <input type="text" id="player-input" placeholder="Új név hozzáadása..." maxlength="24">
+        <input type="text" id="player-input" placeholder="Név hozzáadása (pl. Mátész)..." maxlength="24">
         <button type="button" class="btn-secondary" id="add-player-btn">+ Hozzáad</button>
       </div>
       <div class="chip-list" id="player-list"></div>
     </div>
 
-    <!-- Saját szeletek szerkesztő (csak "Saját" módban) -->
+    <!-- Saját szeletek szerkesztő -->
     <div class="panel hidden" id="custom-panel">
       <div class="section-title">
         <span>Saját kerék szeletei</span>
         <span id="custom-count">0 db</span>
       </div>
       <div class="input-row">
-        <input type="text" id="custom-input" placeholder="Pl.: Feles, Ki fizeti a kört..." maxlength="32">
+        <input type="text" id="custom-input" placeholder="Pl.: Feles, Szörpi, Ki fizeti a kört..." maxlength="32">
         <button type="button" class="btn-secondary" id="add-custom-btn">+ Hozzáad</button>
       </div>
       <div class="chip-list" id="custom-list"></div>
     </div>
-
-    <!-- Legutóbbi pörgetések -->
-    <div class="panel hidden" id="history-panel">
-      <div class="section-title">
-        <span>Utolsó pörgetések</span>
-        <button type="button" class="btn-ghost" id="clear-history-btn" style="padding: 2px 6px; font-size: 0.74rem;">Törlés</button>
-      </div>
-      <div class="history-list" id="history-list"></div>
-    </div>
   </div>
-<script src="minijatekok.js"></script>
+
+  <script src="minijatekok.js"></script>
   <script>
     // =========================================================================
     // KÖZÖS ADATOK, AVATÁROK ÉS HANGOK
@@ -467,8 +570,6 @@
       '#f97316', '#84cc16'
     ];
 
-    const DRINK_SLICES = WHEEL_DRINK_SLICES;
-    const DEFAULT_CUSTOM_SLICES = WHEEL_DEFAULT_CUSTOM_SLICES;
     let soundEnabled = localStorage.getItem(STORAGE_SOUND) !== 'false';
     let audioCtx = null;
 
@@ -528,6 +629,28 @@
         return;
       }
 
+      if (type === 'danger') {
+        // Feszült sziréna / vészjelzés a Veszélyzónához
+        [220, 311, 220, 311, 165].forEach((freq, idx) => {
+          const t = now + idx * 0.1;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, t);
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(950, t);
+          gain.gain.setValueAtTime(0.14, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.16);
+        });
+        return;
+      }
+
       if (type === 'lose') {
         [330, 260, 195].forEach((freq, idx) => {
           const t = now + idx * 0.09;
@@ -559,26 +682,40 @@
       return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
     }
 
-    function getAvatarForPlayer(name) {
+    function matchesAliases(name, aliases) {
+      if (!aliases || aliases.length === 0) return false;
       const norm = normalizeName(name);
-      if (!norm) return null;
+      if (!norm) return false;
       const tokens = norm.split(/\s+/);
-      return AVATARS.find(a => a.aliases.includes(norm) || tokens.some(t => a.aliases.includes(t))) || null;
+      return aliases.includes(norm) || tokens.some(t => aliases.includes(t));
+    }
+
+    function getAvatarForPlayer(name) {
+      return AVATARS.find(a => matchesAliases(name, a.aliases)) || null;
     }
 
     // =========================================================================
     // ÁLLAPOT
     // =========================================================================
-    let currentMode = 'drink'; // 'drink' | 'players' | 'custom'
+    let currentTab = 'events'; // 'events' | 'classic' | 'custom'
+    let activeEventId = 'who_drinks';
+    let targetPlayerName = '';
+
+    // Kiesős / Veszélyzóna állapot
+    let elimRemaining = [];
+    let elimHistory = [];
+    let elimSipStep = 0;
+    let pendingElimination = null;
+    let elimFinished = false;
+
     let players = JSON.parse(localStorage.getItem(STORAGE_PLAYERS) || '[]');
     let customSlices = JSON.parse(localStorage.getItem(STORAGE_CUSTOM_WHEEL) || 'null');
     if (!Array.isArray(customSlices) || customSlices.length === 0) {
-      customSlices = [...DEFAULT_CUSTOM_SLICES];
+      customSlices = [...WHEEL_DEFAULT_CUSTOM_SLICES];
     }
 
-    let rotation = 0; // radiánban
+    let rotation = 0;
     let isSpinning = false;
-    let spinHistory = [];
     let pointerTickTimeout = null;
 
     // DOM
@@ -590,6 +727,13 @@
     const resultBox = document.getElementById('result-box');
     const soundToggleBtn = document.getElementById('sound-toggle-btn');
 
+    const eventPicker = document.getElementById('event-picker');
+    const eventHeader = document.getElementById('event-header');
+    const eventHeaderTitle = document.getElementById('event-header-title');
+    const eventHeaderSub = document.getElementById('event-header-sub');
+    const eventHeaderActions = document.getElementById('event-header-actions');
+    const elimLogEl = document.getElementById('elim-log');
+
     const playersPanel = document.getElementById('players-panel');
     const playerInput = document.getElementById('player-input');
     const playerListEl = document.getElementById('player-list');
@@ -600,41 +744,196 @@
     const customListEl = document.getElementById('custom-list');
     const customCountEl = document.getElementById('custom-count');
 
-    const historyPanel = document.getElementById('history-panel');
-    const historyListEl = document.getElementById('history-list');
+    // =========================================================================
+    // EVENT MÓDOK ÉS SZELETEK
+    // =========================================================================
+    function getActiveEventConfig() {
+      return WHEEL_EVENT_MODES.find(m => m.id === activeEventId) || WHEEL_EVENT_MODES[0];
+    }
 
-    // =========================================================================
-    // SZELETEK ÉS KERÉK RAJZOLÁSA
-    // =========================================================================
+    function pickRandomTargetPlayer(excludeName = '') {
+      if (players.length === 0) {
+        targetPlayerName = '';
+        return;
+      }
+      const pool = players.length > 1 && excludeName
+        ? players.filter(p => p !== excludeName)
+        : players;
+      targetPlayerName = pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function pickWeightedRandomEvent() {
+      const available = WHEEL_EVENT_MODES.filter(m => !m.minPlayers || players.length >= m.minPlayers);
+      const pool = available.length > 0 ? available : WHEEL_EVENT_MODES;
+      const totalWeight = pool.reduce((sum, m) => sum + (m.weight || 1), 0);
+      let r = Math.random() * totalWeight;
+      for (const m of pool) {
+        r -= (m.weight || 1);
+        if (r <= 0) return m.id;
+      }
+      return pool[0].id;
+    }
+
+    function resetEliminationState() {
+      elimRemaining = [...players];
+      elimHistory = [];
+      elimSipStep = 0;
+      pendingElimination = null;
+      elimFinished = false;
+      renderElimLog();
+    }
+
+    function renderElimLog() {
+      if (currentTab !== 'events' || activeEventId !== 'elimination' || elimHistory.length === 0) {
+        elimLogEl.classList.add('hidden');
+        elimLogEl.innerHTML = '';
+        return;
+      }
+      elimLogEl.classList.remove('hidden');
+      elimLogEl.innerHTML = elimHistory.map(item => `
+        <span class="elim-pill ${item.sips > 0 ? 'has-sips' : ''}">
+          ✕ <strong>${escapeHtml(item.name)}</strong>${item.sips > 0 ? ` (${item.sips} korty)` : ' (megúszta)'}
+        </span>
+      `).join('');
+    }
+
+    function getValidationError() {
+      if (currentTab === 'classic') return '';
+      if (currentTab === 'custom') {
+        return customSlices.length < 2 ? 'Adj hozzá legalább 2 szeletet a saját kerékhez!' : '';
+      }
+
+      const ev = getActiveEventConfig();
+      if (ev.kind === 'elimination' && players.length < (ev.minPlayers || 3)) {
+        return 'A Kiesős (Veszélyzóna) módhoz legalább 3 játékos kell!';
+      }
+      if (ev.kind === 'all_players' && players.length < 2) {
+        return 'Ehhez a körhöz legalább 2 játékos kell a lenti listában!';
+      }
+      if (ev.kind === 'single_player_slices' && players.length < 1) {
+        return 'Adj hozzá legalább 1 játékost a lenti listához!';
+      }
+      return '';
+    }
+
     function getActiveSlices() {
-      if (currentMode === 'drink') {
-        return DRINK_SLICES.map((item, idx) => ({
+      if (currentTab === 'classic') {
+        return WHEEL_DRINK_SLICES.map((item, idx) => ({
           ...item,
           color: SLICE_PALETTE[idx % SLICE_PALETTE.length]
         }));
       }
-      if (currentMode === 'players') {
-        return players.map((name, idx) => ({
+
+      if (currentTab === 'custom') {
+        return customSlices.map((label, idx) => ({
+          label,
+          sub: 'A kerék döntött!',
+          mood: 'win',
+          color: SLICE_PALETTE[idx % SLICE_PALETTE.length]
+        }));
+      }
+
+      const ev = getActiveEventConfig();
+
+      if (ev.kind === 'single_player_slices') {
+        const p1 = targetPlayerName || 'Játékos';
+        return ev.slices.map((s, idx) => ({
+          label: s.label,
+          sub: s.sub.replaceAll('{p1}', p1),
+          mood: s.mood || 'lose',
+          avatar: getAvatarForPlayer(p1),
+          color: SLICE_PALETTE[idx % SLICE_PALETTE.length]
+        }));
+      }
+
+      if (ev.kind === 'elimination') {
+        return elimRemaining.map((name, idx) => ({
           label: name,
-          sub: `${name} lett a szerencsés kiválasztott! 🍺`,
-          mood: 'lose',
           avatar: getAvatarForPlayer(name),
           color: SLICE_PALETTE[idx % SLICE_PALETTE.length]
         }));
       }
-      return customSlices.map((label, idx) => ({
-        label,
-        sub: 'A kerék döntött!',
-        mood: 'win',
+
+      // all_players (who_drinks, neighbors_glasses)
+      return players.map((name, idx) => ({
+        label: name,
+        sub: (ev.resultText || '{winner} kipörgött!').replaceAll('{winner}', name),
+        mood: 'lose',
+        avatar: getAvatarForPlayer(name),
         color: SLICE_PALETTE[idx % SLICE_PALETTE.length]
       }));
     }
 
+    function renderEventHeader() {
+      if (currentTab !== 'events') {
+        eventHeader.classList.add('hidden');
+        return;
+      }
+
+      const ev = getActiveEventConfig();
+      const p1 = targetPlayerName || '???';
+      eventHeader.classList.remove('hidden');
+      eventHeaderTitle.textContent = ev.title.replaceAll('{p1}', p1);
+      eventHeaderSub.textContent = ev.subtitle.replaceAll('{p1}', p1);
+
+      let actionsHtml = '';
+      if (ev.kind === 'single_player_slices' && players.length > 1) {
+        actionsHtml += `<button type="button" class="btn-secondary" id="reroll-target-btn" style="padding: 6px 12px; font-size: 0.78rem;">🎲 Másik játékos</button>`;
+      }
+      if (ev.kind === 'elimination') {
+        actionsHtml += `<button type="button" class="btn-secondary" id="reset-elim-btn" style="padding: 6px 12px; font-size: 0.78rem;">🔄 Kiesős kör újrakezdése</button>`;
+      }
+      eventHeaderActions.innerHTML = actionsHtml;
+
+      const rerollBtn = document.getElementById('reroll-target-btn');
+      if (rerollBtn) {
+        rerollBtn.addEventListener('click', () => {
+          if (isSpinning) return;
+          pickRandomTargetPlayer(targetPlayerName);
+          renderEventHeader();
+          drawWheel();
+          resetResultBox();
+        });
+      }
+
+      const resetElimBtn = document.getElementById('reset-elim-btn');
+      if (resetElimBtn) {
+        resetElimBtn.addEventListener('click', () => {
+          if (isSpinning) return;
+          resetEliminationState();
+          drawWheel();
+          resetResultBox();
+          updateSpinControlsState();
+        });
+      }
+    }
+
+    function resetResultBox() {
+      resultBox.classList.remove('danger-zone', 'pop');
+      resultBox.style.borderColor = 'var(--border)';
+      resultBox.style.boxShadow = 'none';
+
+      const err = getValidationError();
+      if (err) {
+        resultBox.innerHTML = `
+          <div class="result-title" style="font-size: 1rem; color: var(--pink);">${escapeHtml(err)}</div>
+          <div class="result-sub">Lent bármikor tudsz neveket vagy szeleteket felvenni.</div>
+        `;
+      } else {
+        resultBox.innerHTML = `
+          <div class="result-title" style="font-size: 1.05rem; color: var(--text-muted);">Készen állsz?</div>
+          <div class="result-sub">Koppints a Pörgetés gombra vagy a kerék közepére!</div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // KERÉK RAJZOLÁS ÉS GEOMETRIA
+    // =========================================================================
     function getSliceIndexAtPointer(rot, count) {
       if (count <= 0) return -1;
       const twoPi = Math.PI * 2;
       const sliceAngle = twoPi / count;
-      // A nyíl felül van (270 fok = 1.5 * PI)
       const rel = (((1.5 * Math.PI - rot) % twoPi) + twoPi) % twoPi;
       return Math.floor(rel / sliceAngle) % count;
     }
@@ -642,7 +941,7 @@
     function drawWheel() {
       const slices = getActiveSlices();
       const dpr = window.devicePixelRatio || 1;
-      const size = canvas.clientWidth || 320;
+      const size = canvas.clientWidth || 310;
       if (canvas.width !== Math.round(size * dpr) || canvas.height !== Math.round(size * dpr)) {
         canvas.width = Math.round(size * dpr);
         canvas.height = Math.round(size * dpr);
@@ -656,16 +955,17 @@
       const cy = size / 2;
       const radius = size / 2 - 4;
 
-      if (slices.length < 2) {
+      const err = getValidationError();
+      if (err || slices.length < 2) {
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.fillStyle = '#252a38';
         ctx.fill();
         ctx.fillStyle = '#9ca3af';
-        ctx.font = '700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.font = '700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('Legalább 2 elem kell!', cx, cy - 48);
+        ctx.fillText(err ? 'Adj hozzá több játékost!' : 'Legalább 2 elem kell!', cx, cy - 48);
         ctx.restore();
         return;
       }
@@ -676,7 +976,6 @@
         const start = rotation + i * sliceAngle;
         const end = start + sliceAngle;
 
-        // Szelet kitöltése
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.arc(cx, cy, radius, start, end);
@@ -684,12 +983,10 @@
         ctx.fillStyle = slice.color;
         ctx.fill();
 
-        // Elválasztó vonal
         ctx.lineWidth = 2;
         ctx.strokeStyle = '#0f1117';
         ctx.stroke();
 
-        // Szöveg a szeleten
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(start + sliceAngle / 2);
@@ -711,9 +1008,8 @@
         ctx.restore();
       });
 
-      // Belső kördísz
       ctx.beginPath();
-      ctx.arc(cx, cy, 36, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 35, 0, Math.PI * 2);
       ctx.fillStyle = '#0f1117';
       ctx.fill();
 
@@ -721,10 +1017,27 @@
     }
 
     function updateSpinControlsState() {
+      const err = getValidationError();
       const slices = getActiveSlices();
-      const canSpin = slices.length >= 2 && !isSpinning;
+      const isElim = currentTab === 'events' && activeEventId === 'elimination';
+
+      if (isElim && elimFinished) {
+        spinBtn.disabled = false;
+        spinBtn.textContent = '🔄 Új kiesős kör indítása';
+        centerSpinBtn.disabled = true;
+        return;
+      }
+
+      const canSpin = !err && slices.length >= 2 && !isSpinning;
       spinBtn.disabled = !canSpin;
       centerSpinBtn.disabled = !canSpin;
+
+      if (isElim && pendingElimination) {
+        const leftAfter = elimRemaining.length - 1;
+        spinBtn.textContent = `🎰 Következő pörgetés (${leftAfter} fő marad)`;
+      } else {
+        spinBtn.textContent = '🎰 Pörgetés!';
+      }
     }
 
     function flashPointerTick() {
@@ -734,31 +1047,76 @@
     }
 
     // =========================================================================
-    // PÖRGETÉS ANIMÁCIÓ
+    // PÖRGETÉS ANIMÁCIÓ (KIESŐS / VESZÉLYZÓNA TÁMOGATÁSSAL)
     // =========================================================================
     function spinWheel() {
+      if (isSpinning || getValidationError()) return;
+
+      const isElim = currentTab === 'events' && activeEventId === 'elimination';
+
+      // Ha vége volt a kiesős körnek, a gomb újrakezdi
+      if (isElim && elimFinished) {
+        resetEliminationState();
+        drawWheel();
+        resetResultBox();
+        updateSpinControlsState();
+        return;
+      }
+
+      // Előző körben kipörgött ember eltávolítása most, a következő pörgetés indításakor
+      if (isElim && pendingElimination) {
+        elimRemaining = elimRemaining.filter(n => n !== pendingElimination);
+        pendingElimination = null;
+        drawWheel();
+      }
+
       const slices = getActiveSlices();
-      if (isSpinning || slices.length < 2) return;
+      if (slices.length < 2) return;
 
       getAudioContext();
       isSpinning = true;
       updateSpinControlsState();
 
+      resultBox.classList.remove('danger-zone', 'pop');
       resultBox.style.borderColor = 'var(--border)';
       resultBox.style.boxShadow = 'none';
-      resultBox.classList.remove('pop');
       resultBox.innerHTML = `
         <div class="result-title" style="color: var(--amber);">Pörög a kerék…</div>
-        <div class="result-sub">Lássuk, mire áll meg!</div>
+        <div class="result-sub">${isElim ? 'Lássuk, ki esik ki most!' : 'Lássuk, mire áll meg!'}</div>
       `;
 
+      const twoPi = Math.PI * 2;
       const startRotation = rotation;
-      const extraSpins = 5 + Math.random() * 4; // 5–9 teljes fordulat
-      const randomOffset = Math.random() * Math.PI * 2;
-      const targetDelta = extraSpins * Math.PI * 2 + randomOffset;
-      const duration = 4200 + Math.random() * 900;
-      const startTime = performance.now();
+      const extraFullSpins = 5 + Math.floor(Math.random() * 4);
+      let targetDelta;
 
+      if (isElim && slices.length > 2) {
+        // Kiesős módban a védett nevek (pl. Mátész) nem eshetnek ki 2 fő felett
+        const ev = getActiveEventConfig();
+        const protectedAliases = ev.riggedFinalistAliases || [];
+        let eligibleIndices = slices
+          .map((s, idx) => ({ idx, name: s.label }))
+          .filter(item => !matchesAliases(item.name, protectedAliases))
+          .map(item => item.idx);
+
+        if (eligibleIndices.length === 0) {
+          eligibleIndices = slices.map((_, idx) => idx);
+        }
+
+        const chosenIdx = eligibleIndices[Math.floor(Math.random() * eligibleIndices.length)];
+        const sliceAngle = twoPi / slices.length;
+        const offsetWithinSlice = 0.16 + Math.random() * 0.68;
+        const desiredRel = (chosenIdx + offsetWithinSlice) * sliceAngle;
+        const finalRotMod = (((1.5 * Math.PI - desiredRel) % twoPi) + twoPi) % twoPi;
+        const currentRotMod = ((startRotation % twoPi) + twoPi) % twoPi;
+        const forwardDelta = (((finalRotMod - currentRotMod) % twoPi) + twoPi) % twoPi;
+        targetDelta = extraFullSpins * twoPi + forwardDelta;
+      } else {
+        targetDelta = (5 + Math.random() * 4) * twoPi + Math.random() * twoPi;
+      }
+
+      const duration = 3900 + Math.random() * 900;
+      const startTime = performance.now();
       let lastTickSlice = getSliceIndexAtPointer(rotation, slices.length);
 
       function easeOutQuart(t) {
@@ -783,17 +1141,22 @@
         if (t < 1) {
           requestAnimationFrame(animate);
         } else {
-          rotation = rotation % (Math.PI * 2);
+          rotation = ((rotation % twoPi) + twoPi) % twoPi;
           isSpinning = false;
+          const landedSlice = slices[getSliceIndexAtPointer(rotation, slices.length)];
+          if (isElim) {
+            handleEliminationResult(landedSlice);
+          } else {
+            showNormalSpinResult(landedSlice);
+          }
           updateSpinControlsState();
-          showSpinResult(slices[getSliceIndexAtPointer(rotation, slices.length)]);
         }
       }
 
       requestAnimationFrame(animate);
     }
 
-    function showSpinResult(slice) {
+    function showNormalSpinResult(slice) {
       if (!slice) return;
 
       if (slice.mood === 'lose') {
@@ -808,67 +1171,155 @@
         ? `<img src="${slice.avatar.src}" alt="${escapeHtml(slice.label)}" class="result-avatar" onerror="this.remove()">`
         : '';
 
+      resultBox.classList.remove('danger-zone');
       resultBox.style.borderColor = slice.color;
       resultBox.style.boxShadow = `0 0 24px ${slice.color}33`;
       resultBox.innerHTML = `
         ${avatarHtml}
         <div class="result-title" style="color: ${slice.color};">${escapeHtml(slice.label)}</div>
-        <div class="result-sub">${escapeHtml(slice.sub)}</div>
+        <div class="result-sub">${escapeHtml(slice.sub || '')}</div>
       `;
       resultBox.classList.remove('pop');
       void resultBox.offsetWidth;
       resultBox.classList.add('pop');
-
-      spinHistory.unshift({ label: slice.label, color: slice.color });
-      if (spinHistory.length > 6) spinHistory.pop();
-      renderHistory();
     }
 
-    function renderHistory() {
-      if (spinHistory.length === 0) {
-        historyPanel.classList.add('hidden');
+    function handleEliminationResult(slice) {
+      if (!slice) return;
+      const ev = getActiveEventConfig();
+      const eliminatedName = slice.label;
+      const countBefore = elimRemaining.length;
+
+      // 5 vagy kevesebb főnél indulnak a kortyok (1, 2, 3...)
+      let sips = 0;
+      if (countBefore <= 5) {
+        elimSipStep++;
+        sips = elimSipStep;
+      }
+
+      elimHistory.push({ name: eliminatedName, sips });
+      renderElimLog();
+
+      const remainingAfter = elimRemaining.filter(n => n !== eliminatedName);
+
+      // Ha pontosan 2 ember maradt -> VESZÉLYZÓNA!
+      if (remainingAfter.length <= 2) {
+        elimRemaining = remainingAfter;
+        pendingElimination = null;
+        elimFinished = true;
+        drawWheel();
+
+        playSound('danger');
+        triggerVibration([140, 60, 140, 60, 260]);
+
+        const [f1, f2] = remainingAfter;
+        const av1 = getAvatarForPlayer(f1);
+        const av2 = getAvatarForPlayer(f2);
+        const avatarsHtml = (av1 || av2) ? `
+          <div class="result-avatars-row">
+            ${av1 ? `<img src="${av1.src}" alt="${escapeHtml(f1)}" class="result-avatar" onerror="this.remove()">` : ''}
+            ${av2 ? `<img src="${av2.src}" alt="${escapeHtml(f2)}" class="result-avatar" onerror="this.remove()">` : ''}
+          </div>
+        ` : '';
+
+        const elimLine = sips > 0
+          ? `${eliminatedName} kiesett (${sips} korty) — és elérkeztünk a döntőhöz!`
+          : `${eliminatedName} kiesett — és elérkeztünk a döntőhöz!`;
+
+        const dangerText = (ev.dangerZoneText || '{finalist1} és {finalist2} maradt!')
+          .replaceAll('{finalist1}', f1 || '')
+          .replaceAll('{finalist2}', f2 || '');
+
+        resultBox.classList.add('danger-zone');
+        resultBox.style.borderColor = 'var(--danger)';
+        resultBox.style.boxShadow = '';
+        resultBox.innerHTML = `
+          <span class="danger-badge">${escapeHtml(ev.dangerZoneTitle || '⚠️ VESZÉLYZÓNA! ⚠️')}</span>
+          ${avatarsHtml}
+          <div class="result-title" style="color: #fecaca;">${escapeHtml(f1)} & ${escapeHtml(f2)}</div>
+          <div class="result-sub" style="color: #fff; font-weight: 700;">${escapeHtml(dangerText)}</div>
+          <div class="result-sub" style="font-size: 0.78rem; margin-top: 4px;">(${escapeHtml(elimLine)})</div>
+        `;
+        resultBox.classList.remove('pop');
+        void resultBox.offsetWidth;
+        resultBox.classList.add('pop');
         return;
       }
-      historyPanel.classList.remove('hidden');
-      historyListEl.innerHTML = spinHistory.map((item, idx) => `
-        <span class="history-pill" style="border-color: ${idx === 0 ? item.color : 'var(--border)'};">
-          <strong>${escapeHtml(item.label)}</strong>
-        </span>
-      `).join('');
+
+      // Még többen mint 2-en maradnak
+      pendingElimination = eliminatedName;
+      playSound(sips > 0 ? 'lose' : 'win');
+      triggerVibration(sips > 0 ? [70, 40, 100] : [35]);
+
+      const av = getAvatarForPlayer(eliminatedName);
+      const avHtml = av ? `<img src="${av.src}" alt="${escapeHtml(eliminatedName)}" class="result-avatar" onerror="this.remove()">` : '';
+
+      const subText = sips > 0
+        ? `${eliminatedName} kiesett és iszik ${sips} kortyot! (${remainingAfter.length} fő maradt)`
+        : `${eliminatedName} kiesett – megúszta ital nélkül! (${remainingAfter.length} fő maradt${remainingAfter.length === 5 ? ', innentől indulnak a kortyok!' : ''})`;
+
+      resultBox.classList.remove('danger-zone');
+      resultBox.style.borderColor = slice.color;
+      resultBox.style.boxShadow = `0 0 24px ${slice.color}33`;
+      resultBox.innerHTML = `
+        ${avHtml}
+        <div class="result-title" style="color: ${slice.color};">${escapeHtml(eliminatedName)} kiesett!</div>
+        <div class="result-sub">${escapeHtml(subText)}</div>
+      `;
+      resultBox.classList.remove('pop');
+      void resultBox.offsetWidth;
+      resultBox.classList.add('pop');
     }
 
     // =========================================================================
     // MÓDVÁLTÁS, JÁTÉKOSOK ÉS SAJÁT SZELETEK
     // =========================================================================
-    function switchMode(mode) {
+    function selectEventMode(eventId) {
       if (isSpinning) return;
-      currentMode = mode;
+      const isRandomBtn = eventId === 'random';
+      activeEventId = isRandomBtn ? pickWeightedRandomEvent() : eventId;
 
-      document.querySelectorAll('.mode-tab').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.mode === mode);
+      document.querySelectorAll('.event-pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.event === activeEventId);
       });
 
-      playersPanel.classList.toggle('hidden', mode !== 'players');
-      customPanel.classList.toggle('hidden', mode !== 'custom');
-
-      resultBox.style.borderColor = 'var(--border)';
-      resultBox.style.boxShadow = 'none';
-
-      const slices = getActiveSlices();
-      if (slices.length < 2) {
-        resultBox.innerHTML = `
-          <div class="result-title" style="font-size: 1.02rem; color: var(--pink);">Adj hozzá legalább 2 elemet!</div>
-          <div class="result-sub">${mode === 'players' ? 'Írj be legalább 2 játékost lejjebb a sorsoláshoz.' : 'Vegyél fel legalább 2 szeletet a saját kerékhez.'}</div>
-        `;
+      const ev = getActiveEventConfig();
+      if (ev.kind === 'single_player_slices') {
+        pickRandomTargetPlayer();
+      }
+      if (ev.kind === 'elimination') {
+        resetEliminationState();
       } else {
-        resultBox.innerHTML = `
-          <div class="result-title" style="font-size: 1.05rem; color: var(--text-muted);">Készen állsz?</div>
-          <div class="result-sub">Koppints a Pörgetés gombra vagy a kerék közepére!</div>
-        `;
+        renderElimLog();
       }
 
+      renderEventHeader();
       drawWheel();
+      resetResultBox();
       updateSpinControlsState();
+    }
+
+    function switchTab(tab) {
+      if (isSpinning) return;
+      currentTab = tab;
+
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === tab);
+      });
+
+      eventPicker.classList.toggle('hidden', tab !== 'events');
+      playersPanel.classList.toggle('hidden', tab !== 'events');
+      customPanel.classList.toggle('hidden', tab !== 'custom');
+
+      if (tab === 'events') {
+        selectEventMode(activeEventId);
+      } else {
+        eventHeader.classList.add('hidden');
+        elimLogEl.classList.add('hidden');
+        drawWheel();
+        resetResultBox();
+        updateSpinControlsState();
+      }
     }
 
     function savePlayers() {
@@ -892,8 +1343,13 @@
           `;
         }).join('');
       }
-      if (currentMode === 'players') {
+
+      if (currentTab === 'events') {
+        if (!players.includes(targetPlayerName)) pickRandomTargetPlayer();
+        if (activeEventId === 'elimination') resetEliminationState();
+        renderEventHeader();
         drawWheel();
+        resetResultBox();
         updateSpinControlsState();
       }
     }
@@ -932,8 +1388,9 @@
           </div>
         `).join('');
       }
-      if (currentMode === 'custom') {
+      if (currentTab === 'custom') {
         drawWheel();
+        resetResultBox();
         updateSpinControlsState();
       }
     }
@@ -964,7 +1421,11 @@
     // ESEMÉNYEK
     // =========================================================================
     document.querySelectorAll('.mode-tab').forEach(btn => {
-      btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+      btn.addEventListener('click', () => switchTab(btn.dataset.mode));
+    });
+
+    document.querySelectorAll('.event-pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => selectEventMode(btn.dataset.event));
     });
 
     spinBtn.addEventListener('click', spinWheel);
@@ -975,11 +1436,6 @@
 
     document.getElementById('add-custom-btn').addEventListener('click', addCustomSlice);
     customInput.addEventListener('keydown', e => { if (e.key === 'Enter') addCustomSlice(); });
-
-    document.getElementById('clear-history-btn').addEventListener('click', () => {
-      spinHistory = [];
-      renderHistory();
-    });
 
     soundToggleBtn.addEventListener('click', () => {
       soundEnabled = !soundEnabled;
@@ -997,8 +1453,7 @@
     updateSoundButtonUI();
     renderPlayers();
     renderCustomSlices();
-    drawWheel();
-    updateSpinControlsState();
+    switchTab('events');
   </script>
   <script>
     if ('serviceWorker' in navigator) {
@@ -1007,5 +1462,6 @@
       });
     }
   </script>
+  <script src="zene.js"></script>
 </body>
 </html>
