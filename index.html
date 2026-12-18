@@ -121,6 +121,8 @@
     .switch input:checked + .slider::before { transform: translateX(20px); background-color: var(--accent-truth); }
     .switch.switch-purple input:checked + .slider { background-color: rgba(99, 102, 241, 0.26); border-color: var(--primary); }
     .switch.switch-purple input:checked + .slider::before { background-color: var(--primary); }
+    .switch.switch-chaos input:checked + .slider { background-color: rgba(251, 113, 133, 0.25); border-color: var(--accent-chaos); }
+    .switch.switch-chaos input:checked + .slider::before { background-color: var(--accent-chaos); }
 
     .settings-group { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 6px 14px 14px; text-align: left; }
     .settings-group .toggle-row:first-child { margin-top: 6px; padding-top: 4px; border-top: none; }
@@ -245,6 +247,20 @@
     .stat-value { font-size: 1.35rem; font-weight: 800; color: #fff; line-height: 1.2; }
     .stat-label { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
     .stats-section-head { width: 100%; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); text-align: left; margin: 4px 0 8px; }
+
+    .awards-list { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .award-card { background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(99, 102, 241, 0.08)); border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 12px; padding: 10px 12px; display: flex; align-items: flex-start; gap: 10px; text-align: left; }
+    .award-card.award-cool { background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(45, 212, 191, 0.08)); border-color: rgba(56, 189, 248, 0.45); }
+    .award-card.award-chaos { background: linear-gradient(135deg, rgba(251, 113, 133, 0.15), rgba(192, 132, 252, 0.08)); border-color: rgba(251, 113, 133, 0.45); }
+    .award-icon { font-size: 1.5rem; line-height: 1; flex-shrink: 0; margin-top: 2px; }
+    .award-body { flex: 1; min-width: 0; }
+    .award-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .award-title { font-size: 0.86rem; font-weight: 800; color: #fff; }
+    .award-winner { font-size: 0.78rem; font-weight: 800; color: var(--accent-truth); }
+    .award-card.award-cool .award-winner { color: var(--accent-warmup); }
+    .award-card.award-chaos .award-winner { color: var(--accent-chaos); }
+    .award-desc { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; line-height: 1.35; }
+
     .stats-ranking { width: 100%; display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
     .rank-row { background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; }
     .rank-row.top-victim { border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.08); }
@@ -417,6 +433,17 @@
 
         <div class="toggle-row">
           <div class="toggle-info">
+            <span class="toggle-title">📈 Esti ív (Fokozatos káosz)</span>
+            <span class="toggle-meta" id="arc-meta">Kikapcsolva (teljesen random keverés)</span>
+          </div>
+          <label class="switch switch-chaos" aria-label="Esti ív (fokozatos káosz) be- és kikapcsolása">
+            <input type="checkbox" id="arc-toggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
             <span class="toggle-title">Felelsz vagy iszol kártyák</span>
             <span class="toggle-meta" id="truth-meta">0 kártya bekeverve</span>
           </div>
@@ -442,7 +469,8 @@
           <button type="button" class="mg-sub-btn active" data-mg="bomb">💣 Bomba</button>
           <button type="button" class="mg-sub-btn active" data-mg="flash">⏱️ 5 mp Villám</button>
           <button type="button" class="mg-sub-btn active" data-mg="wavelength">🌊 Wavelength</button>
-          <button type="button" class="mg-sub-btn active" data-mg="spy" style="grid-column: span 2;">🕵️ Kém / Imposztor (3+ fő)</button>
+          <button type="button" class="mg-sub-btn active" data-mg="spy">🕵️ Imposztor (3+ fő)</button>
+          <button type="button" class="mg-sub-btn active" data-mg="bid">📢 Licitálós</button>
         </div>
       </div>
 
@@ -636,7 +664,8 @@
         <a href="bomba.html" class="menu-link-btn">💣 Ketyegő Bomba</a>
         <button type="button" id="hub-launch-flash-btn">⏱️ 5 másodperces villám (gyors kör)</button>
         <button type="button" id="hub-launch-wavelength-btn">🌊 Wavelength (1–10 találgató)</button>
-        <button type="button" id="hub-launch-spy-btn">🕵️ Kém / Imposztor (körbeadós)</button>
+        <button type="button" id="hub-launch-spy-btn">🕵️ Imposztor (körbeadós)</button>
+        <button type="button" id="hub-launch-bid-btn">📢 Licitálós kihívás (15 mp)</button>
       </div>
       <button type="button" class="btn-primary" id="hub-done-btn">Bezárás</button>
     </div>
@@ -801,7 +830,7 @@
   <div class="event-modal hidden" id="spy-modal" role="dialog" aria-modal="true">
     <div class="event-modal-card" id="spy-modal-card" style="border-color: var(--accent-spy);">
       <div class="modal-top-row">
-        <span class="event-pill" style="color: #e9d5ff; border-color: rgba(192, 132, 252, 0.5); background: rgba(192, 132, 252, 0.16);">🕵️ Kém / Imposztor</span>
+        <span class="event-pill" style="color: #e9d5ff; border-color: rgba(192, 132, 252, 0.5); background: rgba(192, 132, 252, 0.16);">🕵️ Imposztor</span>
         <button type="button" class="btn-ghost" id="mg-spy-skip-btn" style="font-size: 0.78rem; padding: 4px 8px;">✕ Bezárás</button>
       </div>
       <div id="mg-spy-step-roles" style="width: 100%; display: flex; flex-direction: column; gap: 10px;">
@@ -821,7 +850,7 @@
       </div>
       <div id="mg-spy-step-vote" class="hidden" style="width: 100%; display: flex; flex-direction: column; gap: 10px;">
         <div class="spy-starter-pill" id="mg-spy-starter">🗣️ Első kérdező: Geri</div>
-        <p class="event-subtitle">Kérdezzetek körbe óvatosan a helyszínről, aztán szavazzátok meg, ki a Kém!</p>
+        <p class="event-subtitle">Kérdezzetek körbe óvatosan a helyszínről, aztán szavazzátok meg, ki az Imposztor!</p>
         <div class="spy-player-grid" id="mg-spy-vote-grid"></div>
         <button type="button" class="btn-minigame-launch spy-style" id="mg-spy-submit-vote-btn" disabled>🔍 Válassz gyanúsítottat</button>
       </div>
@@ -831,10 +860,10 @@
       </div>
     </div>
   </div>
-
   <script src="zene.js"></script>
   <script src="kartyak.js"></script>
   <script src="minijatekok.js"></script>
+  <script src="licit.js"></script>
   <script>
     const DEFAULT_SQUAD = ['Geri', 'Misi', 'Mátész', 'Marci', 'Olcsi', 'Csan'];
 
@@ -932,7 +961,8 @@
 
     const STORAGE_SOUND = 'ivosjatek_sound_v1';
     const STORAGE_MINIGAMES = 'ivosjatek_minigames_v1';
-    const STORAGE_ENABLED_MG = 'ivosjatek_enabled_minigames_v2';
+    const STORAGE_ENABLED_MG = 'ivosjatek_enabled_minigames_v3';
+    const STORAGE_ARC_MODE = 'ivosjatek_arc_mode_v1';
     const STORAGE_PLAYERS = 'ivosjatek_players_v1';
     const STORAGE_SAVED_SQUAD = 'ivosjatek_saved_squad_v1';
     const STORAGE_CUSTOM = 'ivosjatek_custom_cards_v1';
@@ -941,8 +971,9 @@
 
     let soundEnabled = localStorage.getItem(STORAGE_SOUND) !== 'false';
     let includeMiniGames = localStorage.getItem(STORAGE_MINIGAMES) !== 'false';
-    let enabledMiniGameTypes = new Set(JSON.parse(localStorage.getItem(STORAGE_ENABLED_MG) || '["wheel","bomb","flash","wavelength","spy"]'));
-    if (enabledMiniGameTypes.size === 0) enabledMiniGameTypes = new Set(['wheel', 'bomb', 'flash', 'wavelength', 'spy']);
+    let eveningArcMode = localStorage.getItem(STORAGE_ARC_MODE) === 'true';
+    let enabledMiniGameTypes = new Set(JSON.parse(localStorage.getItem(STORAGE_ENABLED_MG) || '["wheel","bomb","flash","wavelength","spy","bid"]'));
+    if (enabledMiniGameTypes.size === 0) enabledMiniGameTypes = new Set(['wheel', 'bomb', 'flash', 'wavelength', 'spy', 'bid']);
     let hiddenCardKeys = new Set(JSON.parse(localStorage.getItem(STORAGE_HIDDEN_CARDS) || '[]'));
 
     let audioCtx = null, wakeLock = null;
@@ -1087,7 +1118,7 @@
 
     let deck = [], currentIndex = 0, currentResolvedCard = null, activeRules = [];
     let playerUsage = {}, playerJoinOffset = {}, lastP1 = null, cardHistory = [];
-    let sessionStats = { cardsPlayed: 0, cardsSkipped: 0, qteEvents: 0, wheelPlayed: 0, bombPlayed: 0, flashPlayed: 0, wavelengthPlayed: 0, spyPlayed: 0, startedAt: 0 };
+    let sessionStats = { cardsPlayed: 0, cardsSkipped: 0, cardsTrashed: 0, qteEvents: 0, wheelPlayed: 0, bombPlayed: 0, flashPlayed: 0, wavelengthPlayed: 0, spyPlayed: 0, bidPlayed: 0, startedAt: 0 };
     let cardsUntilNextEvent = 0, lastEventId = null, eventModalOpen = false, subgameOpen = false;
     let lastTrashedUndo = null, trashToastTimer = null;
 
@@ -1098,6 +1129,7 @@
     const loadSavedSquadBtn = $('load-saved-squad-btn'), saveSquadBtn = $('save-squad-btn'), clearPlayersBtn = $('clear-players-btn');
     const setupErrorEl = $('setup-error'), customEditorEl = $('custom-editor'), customTextEl = $('custom-text');
     const customPreviewHintEl = $('custom-preview-hint'), customPreviewTextEl = $('custom-preview-text'), customTypeEl = $('custom-type'), customCardListEl = $('custom-card-list');
+    const arcToggleEl = $('arc-toggle'), arcMetaEl = $('arc-meta');
     const truthToggleEl = $('truth-toggle'), truthMetaEl = $('truth-meta'), minigamesToggleEl = $('minigames-toggle'), minigamesMetaEl = $('minigames-meta'), minigameSubtogglesEl = $('minigame-subtoggles');
 
     const settingsModalEl = $('settings-modal'), settingsModalCardEl = $('settings-modal-card'), sfxToggleEl = $('sfx-toggle'), sfxMetaEl = $('sfx-meta');
@@ -1144,9 +1176,10 @@
     function getCardKey(card) { return card ? `${card.cat}|${card.text}` : ''; }
 
     function getAvailableMiniGameKinds() {
-      return ['wheel', 'bomb', 'flash', 'wavelength', 'spy'].filter(k => {
+      return ['wheel', 'bomb', 'flash', 'wavelength', 'spy', 'bid'].filter(k => {
         if (!enabledMiniGameTypes.has(k)) return false;
         if ((k === 'wheel' || k === 'bomb') && (typeof WHEEL_EVENT_MODES === 'undefined' || typeof BOMB_TOPICS === 'undefined')) return false;
+        if (k === 'bid' && typeof window.LicitGame === 'undefined') return false;
         if (k === 'spy' && players.length < 3) return false;
         return true;
       });
@@ -1168,6 +1201,12 @@
       densityBadgeEl.textContent = cfg.label; densityMetaEl.textContent = cfg.desc;
       document.querySelectorAll('.density-btn').forEach(b => b.classList.toggle('active', b.dataset.density === eventDensity));
     }
+    function updateArcToggleUI() {
+      arcToggleEl.checked = eveningArcMode;
+      arcMetaEl.textContent = eveningArcMode
+        ? 'Bemelegítő → Ismerjük egymást? → Káosz (saját lapok elosztva)'
+        : 'Kikapcsolva (teljesen random keverés)';
+    }
     function updateMinigamesToggleUI() {
       minigamesToggleEl.checked = includeMiniGames;
       minigameSubtogglesEl.classList.toggle('hidden', !includeMiniGames);
@@ -1184,6 +1223,23 @@
       const a = [...arr];
       for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
       return a;
+    }
+    function buildOrderedDeck(filtered) {
+      if (!eveningArcMode) return shuffle(filtered);
+      const warmup = shuffle(filtered.filter(c => c.cat === 'warmup'));
+      const personal = shuffle(filtered.filter(c => c.cat === 'personal'));
+      const chaos = shuffle(filtered.filter(c => c.cat === 'chaos'));
+      const custom = shuffle(filtered.filter(c => c.cat === 'custom'));
+      const other = shuffle(filtered.filter(c => !['warmup', 'personal', 'chaos', 'custom'].includes(c.cat)));
+      const base = [...warmup, ...personal, ...chaos, ...other];
+      if (!custom.length) return base;
+      if (!base.length) return custom;
+      const result = [...base];
+      for (let i = custom.length - 1; i >= 0; i--) {
+        const slot = Math.min(result.length, Math.max(0, Math.round(((i + 0.5) / custom.length) * base.length)));
+        result.splice(slot, 0, custom[i]);
+      }
+      return result;
     }
     function isCardAllowed(card) { return (includeTruthOrDrink || card.type !== 'Felelsz vagy iszol') && !hiddenCardKeys.has(getCardKey(card)); }
     function formatElapsedMinutes(startedAt) {
@@ -1228,6 +1284,7 @@
       const cardToHide = deck[currentIndex], resolvedBackup = { ...currentResolvedCard }, key = getCardKey(cardToHide);
       hiddenCardKeys.add(key); saveHiddenCards(); updateCategoryCounts();
       decrementUsageForCard(currentResolvedCard);
+      sessionStats.cardsTrashed = (sessionStats.cardsTrashed || 0) + 1;
       deck.splice(currentIndex, 1);
       lastTrashedUndo = { key, card: cardToHide, resolved: resolvedBackup, index: currentIndex };
       playSound('flip'); triggerVibration(18);
@@ -1238,6 +1295,7 @@
       if (!lastTrashedUndo) return;
       const u = lastTrashedUndo; lastTrashedUndo = null; hideTrashToast();
       hiddenCardKeys.delete(u.key); saveHiddenCards(); updateCategoryCounts();
+      if (sessionStats.cardsTrashed > 0) sessionStats.cardsTrashed--;
       if (currentIndex < deck.length && currentResolvedCard) decrementUsageForCard(currentResolvedCard);
       deck.splice(u.index, 0, u.card); currentIndex = u.index;
       [u.resolved.p1, u.resolved.p2, u.resolved.p3].forEach(n => { if (n) playerUsage[n] = (playerUsage[n] || 0) + 1; });
@@ -1301,11 +1359,84 @@
       minigamesHubCardEl.classList.remove('pop-in'); void minigamesHubCardEl.offsetWidth; minigamesHubCardEl.classList.add('pop-in');
     }
 
+    function buildAwardsHtml(ranked, shown, miniTotal) {
+      const awards = [];
+      const maxHits = ranked.length ? Math.max(...ranked.map(r => r.hits)) : 0;
+      const minHits = ranked.length ? Math.min(...ranked.map(r => r.hits)) : 0;
+
+      if (maxHits > 0) {
+        const topNames = ranked.filter(r => r.hits === maxHits).map(r => r.name);
+        const winnerStr = topNames.length > 2 ? `${topNames.slice(0, 2).join(', ')} +${topNames.length - 2}` : topNames.join(' & ');
+        awards.push({
+          icon: '🍻', cls: '', title: 'Aki a legseggrészegebb',
+          winner: `${winnerStr} (${maxHits}×)`,
+          desc: `Aki a legseggrészegebb: ${winnerStr}, gratulálunk!`
+        });
+      }
+
+      if (ranked.length >= 2 && maxHits > 0 && minHits < maxHits) {
+        const lowNames = ranked.filter(r => r.hits === minHits).map(r => r.name);
+        const winnerStr = lowNames.length > 2 ? `${lowNames.slice(0, 2).join(', ')} +${lowNames.length - 2}` : lowNames.join(' & ');
+        awards.push({
+          icon: '🏜️', cls: 'award-cool', title: 'Mivan, porzik a májad?',
+          winner: `${winnerStr} (${minHits}×)`,
+          desc: 'Mivan, porzik a májad? Igyál egyet!'
+        });
+      }
+
+      if ((sessionStats.cardsTrashed || 0) >= 2) {
+        awards.push({
+          icon: '🗑️', cls: 'award-chaos', title: 'Kritikus zsűri',
+          winner: `${sessionStats.cardsTrashed} lap kukázva`,
+          desc: 'Nem kegyelmeztetek a gyengébb lapoknak – csak a minőségi káosz maradhat!'
+        });
+      } else if (sessionStats.cardsSkipped >= 3) {
+        awards.push({
+          icon: '⏭️', cls: 'award-chaos', title: 'A Nagy Skip-mesterek',
+          winner: `${sessionStats.cardsSkipped} átugrás`,
+          desc: 'Ennyi kártyát átugrottatok… ennyire félős ma a csapat?'
+        });
+      } else if (miniTotal >= 3) {
+        awards.push({
+          icon: '🎮', cls: '', title: 'Mini-játék függők',
+          winner: `${miniTotal} kör`,
+          desc: 'Kerekek, bombák és villámkörök – egy percig sem ült le a buli!'
+        });
+      } else if (sessionStats.qteEvents >= 3) {
+        awards.push({
+          icon: '⚡', cls: 'award-chaos', title: 'Villámcsapottak',
+          winner: `${sessionStats.qteEvents} esemény`,
+          desc: 'Záporoztak rátok a váratlan villámesemények egész este.'
+        });
+      } else if (shown >= 25) {
+        awards.push({
+          icon: '🍻', cls: '', title: 'Házibuli-túlélők',
+          winner: `${shown} kártya`,
+          desc: 'Komoly tempó – a csapat már bőven túl van a bemelegítésen!'
+        });
+      }
+
+      if (!awards.length) return '';
+      const cardsHtml = awards.slice(0, 3).map(a => `
+        <div class="award-card ${a.cls}">
+          <div class="award-icon">${a.icon}</div>
+          <div class="award-body">
+            <div class="award-top">
+              <span class="award-title">${escapeHtml(a.title)}</span>
+              <span class="award-winner">${escapeHtml(a.winner)}</span>
+            </div>
+            <div class="award-desc">${escapeHtml(a.desc)}</div>
+          </div>
+        </div>
+      `).join('');
+      return `<div class="stats-section-head">🏆 Esti díjak</div><div class="awards-list">${cardsHtml}</div>`;
+    }
+
     function buildStatsHtml() {
       const shown = currentIndex < deck.length ? sessionStats.cardsPlayed + 1 : sessionStats.cardsPlayed;
-      const fl = sessionStats.flashPlayed || 0, wl = sessionStats.wavelengthPlayed || 0, sp = sessionStats.spyPlayed || 0;
-      const miniTotal = sessionStats.wheelPlayed + sessionStats.bombPlayed + fl + wl + sp;
-      const miniSub = miniTotal > 0 ? `🎡${sessionStats.wheelPlayed} 💣${sessionStats.bombPlayed} ⏱️${fl} 🌊${wl} 🕵️${sp}` : 'Mini-játékok';
+      const fl = sessionStats.flashPlayed || 0, wl = sessionStats.wavelengthPlayed || 0, sp = sessionStats.spyPlayed || 0, bi = sessionStats.bidPlayed || 0;
+      const miniTotal = sessionStats.wheelPlayed + sessionStats.bombPlayed + fl + wl + sp + bi;
+      const miniSub = miniTotal > 0 ? `🎡${sessionStats.wheelPlayed} 💣${sessionStats.bombPlayed} ⏱️${fl} 🌊${wl} 🕵️${sp} 📢${bi}` : 'Mini-játékok';
       const ranked = [...players].map(name => ({ name, hits: playerUsage[name] || 0 })).sort((a, b) => b.hits - a.hits || a.name.localeCompare(b.name, 'hu'));
       const maxHits = ranked.length ? Math.max(...ranked.map(r => r.hits)) : 0;
       const rows = ranked.map((item, idx) => {
@@ -1314,6 +1445,10 @@
         const av = getAvatarForPlayer(item.name);
         return `<div class="rank-row ${isTop ? 'top-victim' : ''}"><div class="rank-row-top"><div class="rank-left"><span class="rank-pos">${isTop ? '👑' : `${idx + 1}.`}</span>${av ? `<img src="${av.src}" alt="" class="rank-avatar" onerror="this.remove()">` : ''}<span>${escapeHtml(item.name)}</span></div><span class="rank-count">${item.hits}×</span></div><div class="rank-bar-track"><div class="rank-bar-fill" style="width:${pct}%;"></div></div></div>`;
       }).join('');
+      const awardsHtml = buildAwardsHtml(ranked, shown, miniTotal);
+      const footParts = [];
+      if (sessionStats.cardsSkipped > 0) footParts.push(`Átugrott: ${sessionStats.cardsSkipped} db`);
+      if ((sessionStats.cardsTrashed || 0) > 0) footParts.push(`Kukázott: ${sessionStats.cardsTrashed} db`);
       return `
         <div class="stats-grid">
           <div class="stat-tile"><div class="stat-value">${shown}</div><div class="stat-label">Kártya (${deck.length} ból)</div></div>
@@ -1321,9 +1456,10 @@
           <div class="stat-tile"><div class="stat-value">${sessionStats.qteEvents}</div><div class="stat-label">⚡ Villámesemény</div></div>
           <div class="stat-tile"><div class="stat-value">${miniTotal}</div><div class="stat-label">${miniSub}</div></div>
         </div>
+        ${awardsHtml}
         <div class="stats-section-head">Ki került legtöbbször sorra?</div>
         <div class="stats-ranking">${rows}</div>
-        ${sessionStats.cardsSkipped > 0 ? `<div class="stats-footnote">Átugrott kártyák: ${sessionStats.cardsSkipped} db</div>` : ''}
+        ${footParts.length ? `<div class="stats-footnote">${footParts.join(' · ')}</div>` : ''}
       `;
     }
 
@@ -1345,7 +1481,8 @@
       if (kind === 'bomb') return { cat: 'minigame', minigameType: 'bomb', type: '💣 Ketyegő Bomba', text: 'Ketyegő Bomba kör!', subDesc: 'Mondj egyet a témához, és add tovább a telefont – akinél felrobban, az iszik!' };
       if (kind === 'flash') return { cat: 'minigame', minigameType: 'flash', type: '⏱️ 5 mp-es Villám', text: '{p1}, 5 másodperces villámkör!', subDesc: 'Sorolj fel 3 dolgot a témában 5 másodperc alatt, különben iszol!' };
       if (kind === 'wavelength') return { cat: 'minigame', minigameType: 'wavelength', type: '🌊 Wavelength (1–10)', text: '{p1} találgat! (1–10)', subDesc: 'A többiek megnézik a titkos számot, {p1} pedig kérdésekkel próbálja belőni!' };
-      if (kind === 'spy') return { cat: 'minigame', minigameType: 'spy', type: '🕵️ Kém / Imposztor', text: 'Kém kör indul!', subDesc: 'Mindenki titokban megnézi a helyszínt – csak 1 Kém nem tudja, hol vagytok!' };
+      if (kind === 'spy') return { cat: 'minigame', minigameType: 'spy', type: '🕵️ Imposztor', text: 'Imposztor kör indul!', subDesc: 'Mindenki titokban megnézi a szót – csak 1 Imposztor nem tudja, hol mi az!' };
+      if (kind === 'bid') return { cat: 'minigame', minigameType: 'bid', type: '📢 Licitálós kihívás', text: 'Licitálós kör indul!', subDesc: 'Licitáljatok, ki hányat tud mondani 15 másodperc alatt a témából!' };
       const mode = pickWeightedWheelMode();
       return { cat: 'minigame', minigameType: 'wheel', wheelModeId: mode.id, type: '🎡 Pörgetőkerék', text: mode.title, subDesc: mode.subtitle };
     }
@@ -1371,6 +1508,7 @@
       eventModalOpen = false;
       [settingsModalEl, minigamesHubModalEl, statsModalEl, eventModalEl, wheelModalEl, bombModalEl, flashModalEl, wavelengthModalEl, spyModalEl].forEach(el => el.classList.add('hidden'));
       stopBombModalTimers(); stopFlashTimer();
+      if (window.LicitGame) LicitGame.close();
     }
     function finishSpecialEventAndContinue() { closeAllSpecialModals(); proceedToNextCard({ skipActiveRuleTick: false }); }
 
@@ -1718,11 +1856,11 @@
       mgSpyRevealNameEl.textContent = `👤 ${name} titkos szerepe`;
       mgSpyRoleCardEl.classList.toggle('is-imposter', isSpy);
       if (isSpy) {
-        mgSpyRoleIconEl.textContent = '🕵️'; mgSpyRoleLabelEl.textContent = 'Titkos küldetés'; mgSpyRoleWordEl.textContent = 'TE VAGY A KÉM!'; mgSpyRoleWordEl.style.color = '#fca5a5';
+        mgSpyRoleIconEl.textContent = '🕵️'; mgSpyRoleLabelEl.textContent = 'Titkos küldetés'; mgSpyRoleWordEl.textContent = 'TE VAGY AZ IMPOSZTOR!'; mgSpyRoleWordEl.style.color = '#fca5a5';
         mgSpyRoleHintEl.textContent = 'Nem tudod a helyszínt! Kérdezz és válaszolj ügyesen, nehogy lebukj – és próbáld kitalálni, hol vagytok!';
       } else {
         mgSpyRoleIconEl.textContent = '📍'; mgSpyRoleLabelEl.textContent = 'A közös helyszín'; mgSpyRoleWordEl.textContent = mgSpyLocation; mgSpyRoleWordEl.style.color = '#e9d5ff';
-        mgSpyRoleHintEl.textContent = 'Beszélj róla úgy, hogy a többiek értsék, de a Kém ne jöjjön rá!';
+        mgSpyRoleHintEl.textContent = 'Beszélj róla úgy, hogy a többiek értsék, de az Imposztor ne jöjjön rá!';
       }
       mgSpyStepRolesEl.classList.add('hidden'); mgSpyStepRevealEl.classList.remove('hidden'); playSound('tick'); triggerVibration(12);
     }
@@ -1748,10 +1886,10 @@
       if (caught) {
         playSound('win'); triggerVibration([50, 30, 80]);
         mgSpyResultBoxEl.classList.remove('danger-zone'); mgSpyResultBoxEl.style.borderColor = 'var(--accent-custom)';
-        mgSpyResultBoxEl.innerHTML = `${avHtml}<div class="mg-result-title" style="color:var(--accent-custom);">🎯 ELKAPTÁTOK A KÉMET!</div><div class="mg-result-sub" style="color:#fff;font-weight:700;">${escapeHtml(mgSpyImposter)} lebukott – iszik 3 kortyot!<br><span style="color:var(--text-muted);font-weight:500;">(Ha egy tippből eltalálja a helyszínt: „${escapeHtml(mgSpyLocation)}”, mindenki más iszik 2-t!)</span></div>`;
+        mgSpyResultBoxEl.innerHTML = `${avHtml}<div class="mg-result-title" style="color:var(--accent-custom);">🎯 ELKAPTÁTOK AZ IMPOSZTORT!</div><div class="mg-result-sub" style="color:#fff;font-weight:700;">${escapeHtml(mgSpyImposter)} lebukott – iszik 3 kortyot!<br><span style="color:var(--text-muted);font-weight:500;">(Ha egy tippből eltalálja a helyszínt: „${escapeHtml(mgSpyLocation)}”, mindenki más iszik 2-t!)</span></div>`;
       } else {
         playSound('lose'); triggerVibration([120, 50, 180]); mgSpyResultBoxEl.classList.add('danger-zone');
-        mgSpyResultBoxEl.innerHTML = `${avHtml}<div class="mg-result-title" style="color:#fecaca;">🕵️ A KÉM MEGÚSZTA!</div><div class="mg-result-sub" style="color:#fff;font-weight:700;">Nem ${escapeHtml(mgSpySuspect)}, hanem ${escapeHtml(mgSpyImposter)} volt a Kém!<br>Helyszín: „${escapeHtml(mgSpyLocation)}” · Mindenki más iszik 2 kortyot!</div>`;
+        mgSpyResultBoxEl.innerHTML = `${avHtml}<div class="mg-result-title" style="color:#fecaca;">🕵️ AZ IMPOSZTOR MEGÚSZTA!</div><div class="mg-result-sub" style="color:#fff;font-weight:700;">Nem ${escapeHtml(mgSpySuspect)}, hanem ${escapeHtml(mgSpyImposter)} volt az Imposztor!<br>Helyszín: „${escapeHtml(mgSpyLocation)}” · Mindenki más iszik 2 kortyot!</div>`;
       }
     }
     function openSpyMiniGameModal(standalone = false) {
@@ -1760,9 +1898,24 @@
       mgSpyImposter = mgSpyPlayers[Math.floor(Math.random() * mgSpyPlayers.length)];
       mgSpyLocation = drawMgSpyLocation(); mgSpySeen = new Set(); mgSpySuspect = null;
       mgSpyStepRolesEl.classList.remove('hidden'); mgSpyStepRevealEl.classList.add('hidden'); mgSpyStepVoteEl.classList.add('hidden'); mgSpyStepResultEl.classList.add('hidden');
-      mgSpyContinueBtn.textContent = standalone ? '🔄 Új Kém kör' : 'Vissza a kártyákhoz →';
+      mgSpyContinueBtn.textContent = standalone ? '🔄 Új Imposztor kör' : 'Vissza a kártyákhoz →';
       renderSpyRolesGrid(); spyModalEl.classList.remove('hidden'); spyModalCardEl.classList.remove('pop-in'); void spyModalCardEl.offsetWidth; spyModalCardEl.classList.add('pop-in');
       playSound('reroll'); triggerVibration(15);
+    }
+
+    function openBidMiniGameModal(standalone = false) {
+      if (!window.LicitGame) return;
+      closeAllSpecialModals();
+      eventModalOpen = true;
+      LicitGame.open({
+        standalone,
+        players: [...players],
+        playSound,
+        triggerVibration,
+        onFinish: () => { if (!standalone) sessionStats.bidPlayed = (sessionStats.bidPlayed || 0) + 1; },
+        onContinue: () => { if (standalone) openBidMiniGameModal(true); else finishSpecialEventAndContinue(); },
+        onClose: closeAllSpecialModals
+      });
     }
 
     function launchCurrentMiniGame() {
@@ -1772,6 +1925,7 @@
       else if (t === 'flash') openFlashMiniGameModal(currentResolvedCard.p1, false);
       else if (t === 'wavelength') openWavelengthMiniGameModal(currentResolvedCard.p1, false);
       else if (t === 'spy') openSpyMiniGameModal(false);
+      else if (t === 'bid') openBidMiniGameModal(false);
       else openWheelMiniGameModal(currentResolvedCard.wheelModeId, currentResolvedCard.p1);
     }
 
@@ -1882,13 +2036,13 @@
       if (!filtered.length) { setupErrorEl.textContent = 'Válassz ki legalább egy olyan kategóriát, amiben van kártya!'; return; }
       getAudioContext(); if (window.BGMusic) BGMusic.tryAutoStart();
       const cfg = getDensityConfig();
-      deck = mixMiniGameCardsIntoDeck(shuffle(filtered));
+      deck = mixMiniGameCardsIntoDeck(buildOrderedDeck(filtered));
       currentIndex = 0; currentResolvedCard = null; activeRules = []; cardHistory = []; lastTrashedUndo = null; hideTrashToast();
       playerUsage = {}; playerJoinOffset = {}; players.forEach(p => { playerUsage[p] = 0; });
       lastP1 = null; lastShownAvatarId = null; cardsWithoutAvatar = 0;
       cardsUntilNextEvent = randomInt(cfg.eventMin, cfg.eventMax); lastEventId = null;
       mgBombQueue = []; mgFlashQueue = []; mgWlQueue = []; mgSpyQueue = [];
-      sessionStats = { cardsPlayed: 0, cardsSkipped: 0, qteEvents: 0, wheelPlayed: 0, bombPlayed: 0, flashPlayed: 0, wavelengthPlayed: 0, spyPlayed: 0, startedAt: Date.now() };
+      sessionStats = { cardsPlayed: 0, cardsSkipped: 0, cardsTrashed: 0, qteEvents: 0, wheelPlayed: 0, bombPlayed: 0, flashPlayed: 0, wavelengthPlayed: 0, spyPlayed: 0, bidPlayed: 0, startedAt: Date.now() };
       closeAllSpecialModals();
       setupScreen.classList.add('hidden'); gameScreen.classList.remove('hidden');
       gameCardEl.classList.remove('hidden'); gameControlsEl.classList.remove('hidden'); endScreenEl.classList.add('hidden');
@@ -1911,7 +2065,8 @@
           bomb:       { cls: ' bomb-style',       btn: '💣 Bomba indítása',      card: ' is-bomb' },
           flash:      { cls: ' flash-style',      btn: '⏱️ Villám indítása',     card: ' is-flash' },
           wavelength: { cls: ' wavelength-style', btn: '🌊 Wavelength indítása', card: ' is-wavelength' },
-          spy:        { cls: ' spy-style',        btn: '🕵️ Kém indítása',        card: ' is-spy' },
+          spy:        { cls: ' spy-style',        btn: '🕵️ Imposztor indítása',        card: ' is-spy' },
+          bid:        { cls: ' bid-style',        btn: '📢 Licit indítása',      card: ' is-bid' },
           wheel:      { cls: '',                  btn: '🎡 Kerék indítása',      card: '' }
         };
         const st = map[resolved.minigameType] || map.wheel;
@@ -2018,7 +2173,7 @@
       activeRules = Array.isArray(s.activeRules) ? s.activeRules : [];
       playerUsage = s.playerUsage || {}; playerJoinOffset = s.playerJoinOffset || {}; lastP1 = s.lastP1 || null;
       cardHistory = Array.isArray(s.cardHistory) ? s.cardHistory : [];
-      sessionStats = s.sessionStats || { cardsPlayed: currentIndex, cardsSkipped: 0, qteEvents: 0, wheelPlayed: 0, bombPlayed: 0, flashPlayed: 0, wavelengthPlayed: 0, spyPlayed: 0, startedAt: Date.now() };
+      sessionStats = s.sessionStats || { cardsPlayed: currentIndex, cardsSkipped: 0, cardsTrashed: 0, qteEvents: 0, wheelPlayed: 0, bombPlayed: 0, flashPlayed: 0, wavelengthPlayed: 0, spyPlayed: 0, bidPlayed: 0, startedAt: Date.now() };
       cardsUntilNextEvent = typeof s.cardsUntilNextEvent === 'number' ? s.cardsUntilNextEvent : randomInt(cfg.eventMin, cfg.eventMax);
       lastEventId = s.lastEventId || null;
       getAudioContext(); if (window.BGMusic) BGMusic.tryAutoStart(); closeAllSpecialModals();
@@ -2053,6 +2208,7 @@
     $('hub-launch-flash-btn').addEventListener('click', () => openFlashMiniGameModal(players.length ? players[Math.floor(Math.random() * players.length)] : null, true));
     $('hub-launch-wavelength-btn').addEventListener('click', () => openWavelengthMiniGameModal(players.length ? players[Math.floor(Math.random() * players.length)] : null, true));
     $('hub-launch-spy-btn').addEventListener('click', () => openSpyMiniGameModal(true));
+    $('hub-launch-bid-btn').addEventListener('click', () => openBidMiniGameModal(true));
 
     document.querySelectorAll('.density-btn').forEach(btn => btn.addEventListener('click', () => {
       const next = btn.dataset.density; if (!EVENT_DENSITY_PRESETS[next]) return;
@@ -2091,6 +2247,10 @@
       else { selectedCategories.add(cat); btn.classList.add('active'); }
       updateCategoryCounts();
     }));
+    arcToggleEl.addEventListener('change', e => {
+      eveningArcMode = e.target.checked; localStorage.setItem(STORAGE_ARC_MODE, String(eveningArcMode));
+      updateArcToggleUI(); playSound('tick'); triggerVibration(10);
+    });
     truthToggleEl.addEventListener('change', e => { includeTruthOrDrink = e.target.checked; updateCategoryCounts(); });
     minigamesToggleEl.addEventListener('change', e => { includeMiniGames = e.target.checked; localStorage.setItem(STORAGE_MINIGAMES, String(includeMiniGames)); updateMinigamesToggleUI(); });
     document.querySelectorAll('.mg-sub-btn').forEach(btn => btn.addEventListener('click', () => {
@@ -2220,6 +2380,7 @@
 
     updateSoundSettingsUI();
     updateDensityUI();
+    updateArcToggleUI();
     updateMinigamesToggleUI();
     renderPlayers();
     renderCustomCards();

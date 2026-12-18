@@ -1,4 +1,4 @@
-const CACHE_NAME = 'piara-sör-v4';
+const CACHE_NAME = 'piara-sör-v5';
 
 const CORE_ASSETS = [
   './',
@@ -9,7 +9,8 @@ const CORE_ASSETS = [
   './minijatekok.js',
   './buszozas.html',
   './kerek.html',
-  './bomba.html'
+  './bomba.html',
+  './licit.js',
 ];
 
 const OPTIONAL_ASSETS = [
@@ -32,6 +33,11 @@ const OPTIONAL_ASSETS = [
   './images/hanyas.png',
   './images/sor.png',
   './images/magyarpeter.png',
+
+  // Aláfestő zenék (A / B / később C)
+  './audio/ivosjatek_a.wav',
+  './audio/ivosjatek_b.wav',
+  // './audio/ivosjatek_c.wav',
 
   // Saját hangeffektek (ha valamelyik hiányzik, hiba nélkül átugorja)
   './soundeffects/kartya.wav',
@@ -99,7 +105,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Képek és hangok: Cache-First, háttérben automatikusan menti az újakat is (pl. háttérzene)
+  // Képek és hangok: Cache-First, háttérben automatikusan menti az újakat is
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;

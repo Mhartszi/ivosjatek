@@ -1,9 +1,15 @@
 // =========================================================================
 // ALÁFESTŐ ZENE MOTOR (T-19 & T-21) – zene.js
-// Támogatja a főoldali folyamatos lejátszást és az iframe-es aloldalakat is
+// Web Audio API mintapontos (gapless) A / B / C loop váltogatás
 // =========================================================================
 (function () {
-  const MUSIC_SRC = 'audio/bg_loop.wav';
+  const MUSIC_TRACKS = [
+    'audio/ivosjatek_a.wav',
+    'audio/ivosjatek_b.wav'
+    // Ha elkészül a C verzió, csak vedd ki a kommentet az alábbi sor elől:
+    // ,'audio/ivosjatek_c.wav'
+  ];
+
   const STORAGE_MUSIC_ENABLED = 'ivosjatek_music_enabled_v1';
   const STORAGE_MUSIC_VOLUME = 'ivosjatek_music_volume_v1';
   const DUCK_MULTIPLIER = 0.22; // Bomba ketyegése alatt 22%-ra halkul
@@ -15,7 +21,6 @@
 
   // =========================================================================
   // A) BEÁGYAZOTT MÓD (Buszozás / Kerék / Bomba az index.html overlay-ben)
-  // Nem indít új zenét, hanem a szülő index.html zenéjét vezérli
   // =========================================================================
   if (IS_EMBEDDED) {
     function sendToParent(payload) {
@@ -66,7 +71,6 @@
       sendToParent({ type: 'MUSIC_GET_STATE' });
     }
 
-    // Az aloldali "← Vissza / Főmenü" (index.html) linkek bezárják az overlayt újratöltés nélkül
     document.addEventListener('click', e => {
       const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
       if (!link) return;
@@ -104,7 +108,7 @@
   }
 
   // =========================================================================
-  // B) FŐOLDALI (VAGY ÖNÁLLÓ) MÓD – Web Audio API hézagmentes loop
+  // B) FŐOLDALI (VAGY ÖNÁLLÓ) MÓD – Web Audio API hézagmentes több-sávos loop
   // =========================================================================
   let isDucked = false;
   let wantPlaying = false;
@@ -113,15 +117,23 @@
 
   let audioCtx = null;
   let masterGain = null;
-  let activeSource = null;
-  let activeNodeGain = null;
-  let rawArrayBuffer = null;
-  let audioBuffer = null;
-  let isFetching = false;
-  let isDecoding = false;
   let webAudioFailed = false;
 
+  // Sávok állapota
+  const rawBuffers = new Array(MUSIC_TRACKS.length).fill(null);
+  const decodedBuffers = new Array(MUSIC_TRACKS.length).fill(null);
+  const fetchingFlags = new Array(MUSIC_TRACKS.length).fill(false);
+  const decodingFlags = new Array(MUSIC_TRACKS.length).fill(false);
+
+  // Ütemezett Web Audio csomópontok (lookahead scheduler)
+  let scheduledNodes = [];
+  let nextStartTime = 0;
+  let lastTrackIndex = -1;
+  let schedulerTimer = null;
+
+  // HTML5 Audio fallback (ha pl. file:// protokollról nyitod meg)
   let htmlAudio = null;
+  let htmlTrackIndex = 0;
 
   function canUseWebAudio() {
     const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
@@ -161,121 +173,201 @@
     }
   }
 
-  function actuallyStartBufferSource() {
-    if (!audioBuffer || !wantPlaying || !enabled || document.hidden) return;
-    if (!audioCtx || audioCtx.state !== 'running') return;
+  function getReadyIndices() {
+    const ready = [];
+    for (let i = 0; i < decodedBuffers.length; i++) {
+      if (decodedBuffers[i]) ready.push(i);
+    }
+    return ready;
+  }
 
-    stopWebAudioNode(false);
+  function pickNextTrackIndex() {
+    const ready = getReadyIndices();
+    if (ready.length === 0) return -1;
+    if (ready.length === 1) return ready[0];
+
+    // Soha ne játssza le ugyanazt kétszer egymás után
+    const candidates = ready.filter(i => i !== lastTrackIndex);
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  }
+
+  function scheduleTrack(trackIdx, startTime, fadeIn = false) {
+    const buffer = decodedBuffers[trackIdx];
+    if (!buffer || !audioCtx || !masterGain) return;
 
     const source = audioCtx.createBufferSource();
-    source.buffer = audioBuffer;
-    source.loop = true;
+    source.buffer = buffer;
 
     const nodeGain = audioCtx.createGain();
-    const now = audioCtx.currentTime;
-    nodeGain.gain.setValueAtTime(0.0001, now);
-    nodeGain.gain.linearRampToValueAtTime(1, now + 0.35);
+    if (fadeIn) {
+      nodeGain.gain.setValueAtTime(0.0001, startTime);
+      nodeGain.gain.linearRampToValueAtTime(1, startTime + 0.35);
+    } else {
+      nodeGain.gain.setValueAtTime(1, startTime);
+    }
 
     source.connect(nodeGain);
     nodeGain.connect(masterGain);
-    source.start(0);
+    source.start(startTime);
 
-    activeSource = source;
-    activeNodeGain = nodeGain;
+    const entry = { source, nodeGain, endTime: startTime + buffer.duration };
+    scheduledNodes.push(entry);
+
+    source.onended = () => {
+      scheduledNodes = scheduledNodes.filter(n => n !== entry);
+      try { source.disconnect(); } catch (_) {}
+      try { nodeGain.disconnect(); } catch (_) {}
+    };
+
+    lastTrackIndex = trackIdx;
+    nextStartTime = startTime + buffer.duration;
+  }
+
+  function schedulerTick() {
+    if (!isPlaying || !wantPlaying || !enabled || document.hidden) return;
+    if (!audioCtx || audioCtx.state !== 'running') return;
+
+    // 2.5 másodperccel a jelenlegi sáv vége előtt pontosan beütemezi a következőt
+    const lookahead = 2.5;
+    if (nextStartTime - audioCtx.currentTime < lookahead) {
+      const nextIdx = pickNextTrackIndex();
+      if (nextIdx !== -1) {
+        const startAt = Math.max(audioCtx.currentTime + 0.02, nextStartTime);
+        scheduleTrack(nextIdx, startAt, false);
+      }
+    }
+  }
+
+  function actuallyStartScheduler() {
+    if (!wantPlaying || !enabled || document.hidden) return;
+    if (!audioCtx || audioCtx.state !== 'running') return;
+
+    const firstIdx = pickNextTrackIndex();
+    if (firstIdx === -1) return;
+
+    stopWebAudioNodes(false);
+
+    const now = audioCtx.currentTime + 0.03;
+    scheduleTrack(firstIdx, now, true);
+
     isPlaying = true;
     applyVolume(false);
     syncUI();
+
+    if (schedulerTimer) clearInterval(schedulerTimer);
+    schedulerTimer = setInterval(schedulerTick, 500);
   }
 
-  function startWebAudioNode() {
-    if (!audioBuffer || !wantPlaying || !enabled || document.hidden) return;
+  function startWebAudio() {
+    if (!wantPlaying || !enabled || document.hidden) return;
     ensureAudioCtx();
     if (audioCtx.state === 'suspended') {
       audioCtx.resume().then(() => {
         if (audioCtx.state === 'running' && !isPlaying) {
-          actuallyStartBufferSource();
+          actuallyStartScheduler();
         }
       }).catch(() => {});
       return;
     }
-    actuallyStartBufferSource();
+    actuallyStartScheduler();
   }
 
-  function stopWebAudioNode(fade = true) {
-    if (!activeSource) return;
-    const oldSource = activeSource;
-    const oldGain = activeNodeGain;
-    activeSource = null;
-    activeNodeGain = null;
-    isPlaying = false;
-
-    if (fade && audioCtx && oldGain) {
-      const now = audioCtx.currentTime;
-      oldGain.gain.cancelScheduledValues(now);
-      oldGain.gain.setValueAtTime(oldGain.gain.value, now);
-      oldGain.gain.linearRampToValueAtTime(0.0001, now + 0.22);
-      setTimeout(() => {
-        try { oldSource.stop(); } catch (_) {}
-        try { oldSource.disconnect(); } catch (_) {}
-      }, 240);
-    } else {
-      try { oldSource.stop(); } catch (_) {}
-      try { oldSource.disconnect(); } catch (_) {}
+  function stopWebAudioNodes(fade = true) {
+    if (schedulerTimer) {
+      clearInterval(schedulerTimer);
+      schedulerTimer = null;
     }
+    const nodesToStop = scheduledNodes.slice();
+    scheduledNodes = [];
+    isPlaying = false;
+    nextStartTime = 0;
+
+    if (nodesToStop.length === 0) return;
+
+    const now = audioCtx ? audioCtx.currentTime : 0;
+    nodesToStop.forEach(({ source, nodeGain }) => {
+      if (fade && audioCtx && nodeGain) {
+        try {
+          nodeGain.gain.cancelScheduledValues(now);
+          nodeGain.gain.setValueAtTime(nodeGain.gain.value, now);
+          nodeGain.gain.linearRampToValueAtTime(0.0001, now + 0.22);
+        } catch (_) {}
+        setTimeout(() => {
+          try { source.stop(); } catch (_) {}
+          try { source.disconnect(); } catch (_) {}
+        }, 240);
+      } else {
+        try { source.stop(); } catch (_) {}
+        try { source.disconnect(); } catch (_) {}
+      }
+    });
   }
 
-  function preloadRawBuffer() {
-    if (!canUseWebAudio() || rawArrayBuffer || audioBuffer || isFetching) return;
-    isFetching = true;
-    fetch(MUSIC_SRC)
-      .then(res => {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.arrayBuffer();
-      })
-      .then(arr => {
-        rawArrayBuffer = arr;
-        isFetching = false;
-        if (wantPlaying && enabled && !document.hidden) {
-          decodeAndPlay();
-        }
-      })
-      .catch(() => {
-        webAudioFailed = true;
-        isFetching = false;
-        if (wantPlaying && enabled && !document.hidden) {
-          startHtmlAudio();
-        }
-      });
-  }
-
-  function decodeAndPlay() {
-    if (!rawArrayBuffer || isDecoding) return;
+  function decodeTrack(idx) {
+    if (!rawBuffers[idx] || decodedBuffers[idx] || decodingFlags[idx]) return;
     ensureAudioCtx();
-    isDecoding = true;
-    audioCtx.decodeAudioData(rawArrayBuffer.slice(0))
+    decodingFlags[idx] = true;
+
+    audioCtx.decodeAudioData(rawBuffers[idx].slice(0))
       .then(decoded => {
-        audioBuffer = decoded;
-        rawArrayBuffer = null;
-        isDecoding = false;
-        if (wantPlaying && enabled && !document.hidden) {
-          startWebAudioNode();
+        decodedBuffers[idx] = decoded;
+        rawBuffers[idx] = null;
+        decodingFlags[idx] = false;
+        if (wantPlaying && enabled && !document.hidden && !isPlaying) {
+          startWebAudio();
         }
       })
       .catch(() => {
-        webAudioFailed = true;
-        isDecoding = false;
-        if (wantPlaying && enabled && !document.hidden) {
-          startHtmlAudio();
+        decodingFlags[idx] = false;
+        // Ha egyetlen sáv sem dekódolható, átáll HTML5 fallbackre
+        if (getReadyIndices().length === 0 && !fetchingFlags.some(Boolean) && !decodingFlags.some(Boolean)) {
+          webAudioFailed = true;
+          if (wantPlaying && enabled && !document.hidden) startHtmlAudio();
         }
       });
+  }
+
+  function preloadAllTracks() {
+    if (!canUseWebAudio()) return;
+
+    MUSIC_TRACKS.forEach((src, idx) => {
+      if (rawBuffers[idx] || decodedBuffers[idx] || fetchingFlags[idx]) return;
+      fetchingFlags[idx] = true;
+
+      fetch(src)
+        .then(res => {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.arrayBuffer();
+        })
+        .then(arr => {
+          rawBuffers[idx] = arr;
+          fetchingFlags[idx] = false;
+          if (wantPlaying && enabled && !document.hidden) {
+            decodeTrack(idx);
+          }
+        })
+        .catch(() => {
+          fetchingFlags[idx] = false;
+          if (getReadyIndices().length === 0 && !rawBuffers.some(Boolean) && !fetchingFlags.some(Boolean)) {
+            webAudioFailed = true;
+            if (wantPlaying && enabled && !document.hidden) startHtmlAudio();
+          }
+        });
+    });
   }
 
   function startHtmlAudio() {
     if (!wantPlaying || !enabled || document.hidden) return;
     if (!htmlAudio) {
-      htmlAudio = new Audio(MUSIC_SRC);
-      htmlAudio.loop = true;
+      htmlAudio = new Audio(MUSIC_TRACKS[htmlTrackIndex]);
       htmlAudio.preload = 'auto';
+      htmlAudio.addEventListener('ended', () => {
+        if (!wantPlaying || !enabled) return;
+        htmlTrackIndex = (htmlTrackIndex + 1) % MUSIC_TRACKS.length;
+        htmlAudio.src = MUSIC_TRACKS[htmlTrackIndex];
+        htmlAudio.volume = getTargetVolume();
+        htmlAudio.play().catch(() => {});
+      });
     }
     htmlAudio.volume = getTargetVolume();
     const playPromise = htmlAudio.play();
@@ -309,26 +401,27 @@
       ensureAudioCtx();
       if (audioCtx.state === 'suspended') {
         audioCtx.resume().then(() => {
-          if (audioCtx.state === 'running' && wantPlaying && enabled && !isPlaying && audioBuffer) {
-            actuallyStartBufferSource();
+          if (audioCtx.state === 'running' && wantPlaying && enabled && !isPlaying && getReadyIndices().length > 0) {
+            actuallyStartScheduler();
           }
         }).catch(() => {});
       }
+
+      // Minden már letöltött sáv dekódolása
+      rawBuffers.forEach((buf, idx) => {
+        if (buf && !decodedBuffers[idx]) decodeTrack(idx);
+      });
 
       if (isPlaying) {
         applyVolume(true);
         syncUI();
         return;
       }
-      if (audioBuffer) {
-        startWebAudioNode();
+      if (getReadyIndices().length > 0) {
+        startWebAudio();
         return;
       }
-      if (rawArrayBuffer) {
-        decodeAndPlay();
-        return;
-      }
-      preloadRawBuffer();
+      preloadAllTracks();
     } else {
       if (isPlaying && htmlAudio && !htmlAudio.paused) {
         applyVolume(true);
@@ -341,7 +434,7 @@
 
   function stop() {
     wantPlaying = false;
-    stopWebAudioNode(true);
+    stopWebAudioNodes(true);
     stopHtmlAudio();
     syncUI();
   }
@@ -431,12 +524,11 @@
     syncUI();
 
     if (enabled) {
-      preloadRawBuffer();
+      preloadAllTracks();
       start();
     }
   }
 
-  // Beágyazott aloldalak üzeneteinek fogadása
   window.addEventListener('message', e => {
     const d = e.data;
     if (!d || typeof d.type !== 'string') return;
@@ -474,7 +566,7 @@
     } else if (wasPlayingBeforeHide && enabled) {
       if (audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume().then(() => {
-          if (!isPlaying && audioBuffer) actuallyStartBufferSource();
+          if (!isPlaying && getReadyIndices().length > 0) actuallyStartScheduler();
         }).catch(() => {});
       } else if (htmlAudio && htmlAudio.paused) {
         htmlAudio.play().catch(() => {});

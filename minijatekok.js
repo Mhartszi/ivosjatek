@@ -191,7 +191,9 @@ const FLASH_5SEC_PROMPTS = [
   'Sorolj fel 3 tantárgyat, amit a legjobban utáltál suliban!',
   'Mondj 3 olyan appot a telefonodon, amit naponta megnyitsz!',
   'Sorolj fel 3 okot, amiért megérdemelsz ma még egy kört!',
-  'Mondj 3 országot, ahová szívesen elutaznál!'
+  'Mondj 3 országot, ahová szívesen elutaznál!',
+  'Sorolj fel 3 bűncselekményt, amit öltönyben szoktak elkövetni!',
+  'Sorolj fel 3 dolgot, ami tönkretesz egy esküvőt!',
 ];
 const WAVELENGTH_TOPICS = [
   'Premier League focicsapat',
@@ -226,9 +228,20 @@ const WAVELENGTH_TOPICS = [
   'Szuperhatalom / képesség'
 ];
 const SPY_LOCATIONS = [
+  // Helyszínek
   'Szauna', 'Győri vasútállomás', 'Házibuli', 'Strand', 'Mozi',
   'Edzőterem', 'Kocsma', 'Repülőtér', 'Kórház', 'Egyetemi előadó',
   'Zenei fesztivál', 'Pizzéria', 'Kaszinó', 'Bank', 'IKEA áruház',
   'Kemping', 'Szőlőhegy', 'Fodrászat', 'Esküvő', 'Rendőrség',
-  'Focistadion', 'Börtön', 'Múzeum', 'Benzinkút', 'Állatkert'
+  'Focistadion', 'Börtön', 'Múzeum', 'Benzinkút', 'Állatkert',
+  // Filmes
+  'Batman', 'Pókember', 'Harry Potter', 'Star Wars', 'Hulk',
+  'Villám McQueen', 'James Bond', 'Joker',
+  // Sport
+  'Foci', 'Boksz', 'Forma 1', 'Curling', 'Sakk',
+  // Káosz
+  'Drunk Driving', 'Pálinka', 'Sör', 'Patyi', 'Adócsalás',
+  'Szerencsejáték', 'Blackout',
+  // Állat
+  'Koala', 'Orrszarvú (Rhino)', 'Szurikáta', 'Kapibara (Capybara)'
 ];

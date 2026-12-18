@@ -339,5 +339,31 @@ const DEFAULT_CARDS = [
   { cat: 'chaos', type: 'Kihívás', text: '{p1}, énekelj el egy részletet egy Unfield számból! Ha nem tudsz, igyál 2 kortyot.' },
   { cat: 'chaos', type: 'Kihívás', text: '{p1}, énekelj el egy részletet egy Gáspár Laci számból! Ha nem tudsz, igyál 2 kortyot.' },
   { cat: 'chaos', type: 'Kihívás', text: '{p1}, énekelj el egy részletet egy Rostás Szabi számból! Ha nem tudsz, igyál 2 kortyot.' },
-  { cat: 'chaos', type: 'Kihívás', text: '{p1}, valaki rajzolhat egy pélót az arcodra – vagy igyál meg egy rövidet!' }
+  { cat: 'chaos', type: 'Kihívás', text: '{p1}, valaki rajzolhat egy pélót az arcodra – vagy igyál meg egy rövidet!' },
+  // ================= GERI ÖTLETEI – ELBORULT EZ VAGY AZ (10 db) =================
+  { cat: 'chaos', type: 'Ez vagy az', text: 'Tippeljetek: {p1} mit választana – bezárják egy szobába 24 órára 500 éhes libával, vagy egy hétig egy hírhedt milliárdos személyi asszisztense lenne? Aki mellélő, iszik!' },
+  { cat: 'chaos', type: 'Ez vagy az', text: 'Tippeljetek: {p1} mit választana – meg kell küzdenie egy gorillával egy Tesco parkolójában, vagy le kell győznie egy 8 éves sakkvilágbajnokot úgy, hogy közben részeg? Aki mellélő, iszik!' },
+  { cat: 'chaos', type: 'Ez vagy az', text: 'Tippeljetek: {p1} mit választana – felébred egy tengeralattjáróban, ahol mindenki Nicolas Cage, vagy egy repülőn, ahol minden utas saját maga egy 80 éves verziója? Aki mellélő, iszik!' },
+  { cat: 'chaos', type: 'Ez vagy az', text: 'Tippeljetek: {p1} mit választana – Elon Musk gyerekeként nőne fel, vagy Shrek lenne a mostohaapja? Aki mellélő, iszik!' },
+  { cat: 'chaos', type: 'Ez vagy az', text: 'Tippeljetek: {p1} mit választana – 10 évig egyedül élne egy IKEA-ban, vagy 10 évig egy bezárt Mekiben korlátlan sült krumplival? Aki mellélő, iszik!' },
+  { cat: 'chaos', type: 'Ez vagy az', text: 'Tippeljetek: {p1} mit választana – minden reggel Orbán Viktor hangjára ébredne, vagy minden este Gyurcsány Ferenc mesélne neki esti mesét? Aki mellélő, iszik!' },
+  { cat: 'chaos', type: 'Ez vagy az', text: 'Tippeljetek: {p1} mit választana – el kellene mennie egy romantikus vacsorára Voldemorttal, vagy egy egész hétvégét töltene a Grinccsel egy wellnesshotelben? Aki mellélő, iszik!' },
+  { cat: 'chaos', type: 'Ez vagy az', text: 'Tippeljetek: {p1} mit választana – egy hétig egy űrállomáson ragadna egy beszélő hörcsöggel, vagy egy lakatlan szigeten egy nagyon idegesítő papagájjal? Aki mellélő, iszik!' },
+  { cat: 'chaos', type: 'Ez vagy az', text: 'Tippeljetek: {p1} mit választana – összeházasodna egy intelligens, de rendkívül agresszív kenyérpirítóval, vagy örökbe fogadna egy 2 méteres, depressziós hörcsögöt? Aki mellélő, iszik!' },
+  { cat: 'chaos', type: 'Ez vagy az', text: 'Tippeljetek: {p1} mit választana – egy neutroncsillaggal együtt robbanna fel, vagy randizna egy földönkívülivel, aki minden mondat végére azt mondja, hogy „tesó”? Aki mellélő, iszik!' },
+
+  // ================= GERI ÖTLETEI – 3 NEVES VÁLASZTÁS (13 db) =================
+  { cat: 'chaos', type: 'Választás', text: 'Válassz, {p1}: kit küldenél be egy állatkerti oroszlánketrecbe egy elveszett papucsért – {p2} vagy {p3}? Akit nem választasz, iszik 2 kortyot! (Ha nem választasz, te iszol 2-t.)' },
+  { cat: 'chaos', type: 'Választás', text: 'Válassz, {p1}: kit választanál maga mellé, ha el kellene hitetnetek egy idegen civilizációval, hogy az emberiség fejlett faj – {p2} vagy {p3}? Akit nem választasz, iszik 2 kortyot! (Ha nem választasz, te iszol 2-t.)' },
+  { cat: 'chaos', type: 'Választás', text: 'Válassz, {p1}: kit választanál társadnak, ha be kellene szöknötök a Louvre-ba kicserélni a Mona Lisát egy saját portréra – {p2} vagy {p3}? Akit nem választasz, iszik 2 kortyot! (Ha nem választasz, te iszol 2-t.)' },
+  { cat: 'chaos', type: 'Választás', text: 'Válassz, {p1}: kit küldenél magad helyett egy maffiafőnökkel való tárgyalásra, ha csak egyetlen mondatot mondhatna – {p2} vagy {p3}? Akit nem választasz, iszik 2 kortyot! (Ha nem választasz, te iszol 2-t.)' },
+  { cat: 'chaos', type: 'Választás', text: 'Válassz, {p1}: kit vinnél magaddal egy luxushajóra, ahol 24 órán belül át kell vennetek az irányítást a személyzet felett – {p2} vagy {p3}? Akit nem választasz, iszik 2 kortyot! (Ha nem választasz, te iszol 2-t.)' },
+  { cat: 'chaos', type: 'Választás', text: 'Válassz, {p1}: kivel próbálnál meg eladni egy használt hűtőszekrényt az Északi-sarkon – {p2} vagy {p3}? Akit nem választasz, iszik 2 kortyot! (Ha nem választasz, te iszol 2-t.)' },
+  { cat: 'chaos', type: 'Választás', text: 'Válassz, {p1}: kit küldenél be egy idegen országba csak magyarul beszélve, hogy szerezzen egy elefántot – {p2} vagy {p3}? Akit nem választasz, iszik 2 kortyot! (Ha nem választasz, te iszol 2-t.)' },
+  { cat: 'chaos', type: 'Választás', text: 'Válassz, {p1}: kivel cserélnél testet egy napra úgy, hogy neki kellene leérettségiznie helyetted – {p2} vagy {p3}? Akit nem választasz, iszik 2 kortyot! (Ha nem választasz, te iszol 2-t.)' },
+  { cat: 'chaos', type: 'Választás', text: 'Válassz, {p1}: kivel vállalnád be, hogy 30 napig egy IKEA-ban éljetek úgy, hogy a biztonsági őrök ne vegyenek észre – {p2} vagy {p3}? Akit nem választasz, iszik 2 kortyot! (Ha nem választasz, te iszol 2-t.)' },
+  { cat: 'chaos', type: 'Választás', text: 'Válassz, {p1}: kit vinnél magaddal egy idegen bolygóra az emberiséget képviselni úgy, hogy az egyetlen bemutatandó találmányotok egy mikrózott virsli – {p2} vagy {p3}? Akit nem választasz, iszik 2 kortyot! (Ha nem választasz, te iszol 2-t.)' },
+  { cat: 'chaos', type: 'Választás', text: 'Válassz, {p1}: kivel próbálnál meg elrabolni egy pingvint az állatkertből és felnevelni egy panelban – {p2} vagy {p3}? Akit nem választasz, iszik 2 kortyot! (Ha nem választasz, te iszol 2-t.)' },
+  { cat: 'chaos', type: 'Választás', text: 'Válassz, {p1}: kit küldenél be egy idegen országba, hogy egyetlen nap alatt megtanítsa a helyieknek a magyar mulatós kultúrát – {p2} vagy {p3}? Akit nem választasz, iszik 2 kortyot! (Ha nem választasz, te iszol 2-t.)' },
+  { cat: 'chaos', type: 'Választás', text: 'Válassz, {p1}: kit küldenél el egy randira egy 75 éves milliárdossal az örökségért – {p2} vagy {p3}? Akit nem választasz, iszik 2 kortyot! (Ha nem választasz, te iszol 2-t.)' },
 ];

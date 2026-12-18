@@ -555,6 +555,21 @@
     const STORAGE_SOUND = 'ivosjatek_sound_v1';
     const STORAGE_CUSTOM_WHEEL = 'ivosjatek_wheel_custom_v1';
 
+    const SFX_FILES = {
+      tick: 'soundeffects/tick.wav',
+      reroll: 'soundeffects/reroll.wav',
+      win: 'soundeffects/win.wav',
+      lose: 'soundeffects/lose.wav'
+    };
+
+    const SFX_VOLUMES = {
+      tick: 0.75,
+      reroll: 0.85,
+      win: 0.85,
+      lose: 0.85,
+      danger: 0.9
+    };
+
     const AVATARS = [
       { id: 'geri',   src: 'images/geri.png',   aliases: ['geri', 'gergo', 'gergely', 'gerike'] },
       { id: 'misi',   src: 'images/misi.png',   aliases: ['misi', 'mihaly', 'misike'] },
@@ -591,11 +606,11 @@
       }
     }
 
-    function playSound(type) {
-      if (!soundEnabled) return;
+    function playSynthSound(type, volScale = 1) {
       const ctx = getAudioContext();
       if (!ctx) return;
       const now = ctx.currentTime;
+      const gScale = Math.max(0, Math.min(1.5, volScale));
 
       if (type === 'tick') {
         const osc = ctx.createOscillator();
@@ -603,12 +618,29 @@
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(760, now);
         osc.frequency.exponentialRampToValueAtTime(340, now + 0.025);
-        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.setValueAtTime(0.08 * gScale, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(now);
         osc.stop(now + 0.032);
+        return;
+      }
+
+      if (type === 'reroll') {
+        [380, 540].forEach((freq, idx) => {
+          const t = now + idx * 0.05;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.09 * gScale, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.05);
+        });
         return;
       }
 
@@ -619,7 +651,7 @@
           const gain = ctx.createGain();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(freq, t);
-          gain.gain.setValueAtTime(0.13, t);
+          gain.gain.setValueAtTime(0.13 * gScale, t);
           gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
           osc.connect(gain);
           gain.connect(ctx.destination);
@@ -630,7 +662,6 @@
       }
 
       if (type === 'danger') {
-        // Feszült sziréna / vészjelzés a Veszélyzónához
         [220, 311, 220, 311, 165].forEach((freq, idx) => {
           const t = now + idx * 0.1;
           const osc = ctx.createOscillator();
@@ -640,7 +671,7 @@
           const filter = ctx.createBiquadFilter();
           filter.type = 'lowpass';
           filter.frequency.setValueAtTime(950, t);
-          gain.gain.setValueAtTime(0.14, t);
+          gain.gain.setValueAtTime(0.14 * gScale, t);
           gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
           osc.connect(filter);
           filter.connect(gain);
@@ -661,7 +692,7 @@
           const filter = ctx.createBiquadFilter();
           filter.type = 'lowpass';
           filter.frequency.setValueAtTime(850, t);
-          gain.gain.setValueAtTime(0.1, t);
+          gain.gain.setValueAtTime(0.1 * gScale, t);
           gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
           osc.connect(filter);
           filter.connect(gain);
@@ -669,6 +700,20 @@
           osc.start(t);
           osc.stop(t + 0.18);
         });
+      }
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      const mult = (type in SFX_VOLUMES) ? SFX_VOLUMES[type] : 0.85;
+      if (mult <= 0) return;
+      const fileSrc = SFX_FILES[type];
+      if (fileSrc) {
+        const a = new Audio(fileSrc);
+        a.volume = Math.max(0, Math.min(1, mult));
+        a.play().catch(() => playSynthSound(type, mult));
+      } else {
+        playSynthSound(type, mult);
       }
     }
 
@@ -890,6 +935,8 @@
         rerollBtn.addEventListener('click', () => {
           if (isSpinning) return;
           pickRandomTargetPlayer(targetPlayerName);
+          playSound('reroll');
+          triggerVibration(10);
           renderEventHeader();
           drawWheel();
           resetResultBox();
@@ -901,6 +948,8 @@
         resetElimBtn.addEventListener('click', () => {
           if (isSpinning) return;
           resetEliminationState();
+          playSound('reroll');
+          triggerVibration(10);
           drawWheel();
           resetResultBox();
           updateSpinControlsState();
@@ -1054,7 +1103,6 @@
 
       const isElim = currentTab === 'events' && activeEventId === 'elimination';
 
-      // Ha vége volt a kiesős körnek, a gomb újrakezdi
       if (isElim && elimFinished) {
         resetEliminationState();
         drawWheel();
@@ -1063,7 +1111,6 @@
         return;
       }
 
-      // Előző körben kipörgött ember eltávolítása most, a következő pörgetés indításakor
       if (isElim && pendingElimination) {
         elimRemaining = elimRemaining.filter(n => n !== pendingElimination);
         pendingElimination = null;
@@ -1091,7 +1138,6 @@
       let targetDelta;
 
       if (isElim && slices.length > 2) {
-        // Kiesős módban a védett nevek (pl. Mátész) nem eshetnek ki 2 fő felett
         const ev = getActiveEventConfig();
         const protectedAliases = ev.riggedFinalistAliases || [];
         let eligibleIndices = slices
@@ -1190,7 +1236,6 @@
       const eliminatedName = slice.label;
       const countBefore = elimRemaining.length;
 
-      // 5 vagy kevesebb főnél indulnak a kortyok (1, 2, 3...)
       let sips = 0;
       if (countBefore <= 5) {
         elimSipStep++;
@@ -1202,7 +1247,6 @@
 
       const remainingAfter = elimRemaining.filter(n => n !== eliminatedName);
 
-      // Ha pontosan 2 ember maradt -> VESZÉLYZÓNA!
       if (remainingAfter.length <= 2) {
         elimRemaining = remainingAfter;
         pendingElimination = null;
@@ -1246,7 +1290,6 @@
         return;
       }
 
-      // Még többen mint 2-en maradnak
       pendingElimination = eliminatedName;
       playSound(sips > 0 ? 'lose' : 'win');
       triggerVibration(sips > 0 ? [70, 40, 100] : [35]);
@@ -1278,6 +1321,11 @@
       if (isSpinning) return;
       const isRandomBtn = eventId === 'random';
       activeEventId = isRandomBtn ? pickWeightedRandomEvent() : eventId;
+
+      if (isRandomBtn) {
+        playSound('reroll');
+        triggerVibration(10);
+      }
 
       document.querySelectorAll('.event-pill-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.event === activeEventId);
